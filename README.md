@@ -51,8 +51,18 @@ const Dot = ({ data }: NodeProps<DotNode>) => (
 const nodeTypes = { box: Box, dot: Dot };
 
 const nodes: (BoxNode | DotNode)[] = [
-	{ id: "a", type: "dot", position: { x: 0, y: 0 }, data: { label: "start", shape: "circle" } },
-	{ id: "b", type: "box", position: { x: 0, y: 0 }, data: { label: "parse", shape: "rectangle" } },
+	{
+		id: "a",
+		type: "dot",
+		position: { x: 0, y: 0 },
+		data: { label: "start", shape: "circle" },
+	},
+	{
+		id: "b",
+		type: "box",
+		position: { x: 0, y: 0 },
+		data: { label: "parse", shape: "rectangle" },
+	},
 ];
 
 const edges: EdgeType[] = [
@@ -82,16 +92,16 @@ Your node components need a target and a source `Handle`, otherwise React Flow d
 
 ## Edges
 
-| Field | Description |
-| --- | --- |
-| `id`, `source`, `target` | Like React Flow. Ids must be unique. |
-| `label` | Label in the middle of the edge. |
-| `startLabel`, `endLabel` | Labels at the source and target end. |
-| `style` | SVG styles, e.g. `{ strokeWidth: 3 }` or `{ strokeDasharray: "6 4" }`. |
-| `animated` | Moving dashes. |
+| Field                      | Description                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `id`, `source`, `target`   | Like React Flow. Ids must be unique.                                                                                  |
+| `label`                    | Label in the middle of the edge.                                                                                      |
+| `startLabel`, `endLabel`   | Labels at the source and target end.                                                                                  |
+| `style`                    | SVG styles, e.g. `{ strokeWidth: 3 }` or `{ strokeDasharray: "6 4" }`.                                                |
+| `animated`                 | Moving dashes.                                                                                                        |
 | `markerStart`, `markerEnd` | `{ type: MarkerType.Arrow }`, `{ type: MarkerType.ArrowClosed }` or one of `EDGE_MARKERS.circle`, `.diamond`, `.bar`. |
-| `onClick` | `(edge, event) => void`. Makes the line, its labels and an icon clickable. |
-| `clickIcon` | Icon of clickable edges. An info icon by default, `null` hides it. |
+| `onClick`                  | `(edge, event) => void`. Makes the line, its labels and an icon clickable.                                            |
+| `clickIcon`                | Icon of clickable edges. An info icon by default, `null` hides it.                                                    |
 
 Self-loops (`source === target`) are supported, also several on one node.
 

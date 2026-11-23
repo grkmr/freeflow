@@ -5,8 +5,8 @@ import {
 	type EdgeProps,
 	Position as HandlePosition,
 	type InternalNode,
+	useEdgesStore,
 	useInternalNode,
-	useStore,
 } from "@xyflow/react";
 import type { MouseEvent, ReactNode } from "react";
 import type { Position } from "../types/FreeFlow";
@@ -161,7 +161,7 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 	const targetNode = useInternalNode(props.target);
 	const isSelfLoop = props.source === props.target;
 
-	const loopIndex = useStore((state) =>
+	const loopIndex = useEdgesStore((state) =>
 		isSelfLoop
 			? state.edges
 					.filter(
