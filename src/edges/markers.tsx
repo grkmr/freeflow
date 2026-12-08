@@ -1,52 +1,71 @@
+import type { ReactNode } from "react";
+
 const MARKER_COLOR = "var(--xy-edge-stroke, #b1b1b7)";
 
-const markerId = (name: string) => `freeflow-marker-${name}`;
+export type MarkerShape = {
+	size: number;
+	children: ReactNode;
+};
 
-export const EDGE_MARKERS = {
-	circle: markerId("circle"),
-	diamond: markerId("diamond"),
-	bar: markerId("bar"),
-} as const;
+export type Markers<
+	Name extends string = string,
+	Prefix extends string = string,
+> = {
+	readonly ids: { readonly [N in Name]: `${Prefix}-${N}` };
+	readonly shapes: Readonly<Record<Name, MarkerShape>>;
+};
+
+export const createMarkers = <Name extends string, Prefix extends string>(
+	prefix: Prefix,
+	shapes: Record<Name, MarkerShape>,
+): Markers<Name, Prefix> => ({
+	ids: Object.fromEntries(
+		Object.keys(shapes).map((name) => [name, `${prefix}-${name}`]),
+	) as Markers<Name, Prefix>["ids"],
+	shapes,
+});
+
+const BUILT_IN_MARKERS = createMarkers("freeflow-marker", {
+	circle: {
+		size: 9,
+		children: <circle cx={5} cy={5} r={5} fill="currentColor" />,
+	},
+	diamond: {
+		size: 14,
+		children: <path d="M 0 5 L 5 1 L 10 5 L 5 9 Z" fill="currentColor" />,
+	},
+	bar: {
+		size: 12,
+		children: <path d="M 9 0 L 9 10" stroke="currentColor" strokeWidth={2} />,
+	},
+});
+
+export const EDGE_MARKERS = BUILT_IN_MARKERS.ids;
 
 export const EdgeMarkerDefinitions = () => (
 	<svg style={{ position: "absolute", width: 0, height: 0 }} aria-hidden="true">
 		<defs>
-			<marker
-				id={markerId("circle")}
-				viewBox="0 0 10 10"
-				refX={10}
-				refY={5}
-				markerWidth={9}
-				markerHeight={9}
-				orient="auto-start-reverse"
-				markerUnits="userSpaceOnUse"
-			>
-				<circle cx={5} cy={5} r={5} fill={MARKER_COLOR} />
-			</marker>
-			<marker
-				id={markerId("diamond")}
-				viewBox="0 0 10 10"
-				refX={10}
-				refY={5}
-				markerWidth={14}
-				markerHeight={14}
-				orient="auto-start-reverse"
-				markerUnits="userSpaceOnUse"
-			>
-				<path d="M 0 5 L 5 1 L 10 5 L 5 9 Z" fill={MARKER_COLOR} />
-			</marker>
-			<marker
-				id={markerId("bar")}
-				viewBox="0 0 10 10"
-				refX={10}
-				refY={5}
-				markerWidth={12}
-				markerHeight={12}
-				orient="auto-start-reverse"
-				markerUnits="userSpaceOnUse"
-			>
-				<path d="M 9 0 L 9 10" stroke={MARKER_COLOR} strokeWidth={2} />
-			</marker>
+			{(
+				Object.keys(BUILT_IN_MARKERS.shapes) as (keyof typeof EDGE_MARKERS)[]
+			).map((name) => {
+				const { size, children } = BUILT_IN_MARKERS.shapes[name];
+				return (
+					<marker
+						key={name}
+						id={BUILT_IN_MARKERS.ids[name]}
+						viewBox="0 0 10 10"
+						refX={10}
+						refY={5}
+						markerWidth={size}
+						markerHeight={size}
+						orient="auto-start-reverse"
+						markerUnits="userSpaceOnUse"
+						style={{ color: MARKER_COLOR }}
+					>
+						{children}
+					</marker>
+				);
+			})}
 		</defs>
 	</svg>
 );
