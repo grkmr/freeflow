@@ -127,7 +127,7 @@ All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
 
 ```bash
 pnpm install
-pnpm play        # playground
+pnpm storybook   # stories on http://localhost:6006
 pnpm lint        # oxlint + oxfmt --check (pnpm lint:fix to fix)
 pnpm typecheck
 pnpm build

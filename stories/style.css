@@ -27,7 +27,9 @@ body {
 
 .edge-popover {
 	position: fixed;
+	inset: auto;
 	z-index: 20;
+	margin: 0;
 	width: 240px;
 	padding: 12px 14px;
 	border: 1px solid #e3e3e8;
