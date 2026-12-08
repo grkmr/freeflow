@@ -1,0 +1,28 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended", ":semanticCommitsDisabled"],
+	"rangeStrategy": "bump",
+	"minimumReleaseAge": "3 days",
+	"lockFileMaintenance": { "enabled": true },
+	"packageRules": [
+		{
+			"matchDepTypes": ["devDependencies"],
+			"matchUpdateTypes": ["minor", "patch"],
+			"groupName": "dev dependencies (non-major)",
+			"automerge": true
+		},
+		{
+			"matchPackageNames": ["storybook", "@storybook/**"],
+			"groupName": "storybook"
+		},
+		{
+			"matchPackageNames": ["oxlint", "oxfmt"],
+			"groupName": "oxc"
+		},
+		{
+			"matchManagers": ["github-actions"],
+			"groupName": "github actions",
+			"automerge": true
+		}
+	]
+}
