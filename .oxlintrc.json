@@ -1,8 +1,12 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+	"jsPlugins": ["./lint/no-comments.js"],
 	"categories": {
 		"correctness": "error"
+	},
+	"rules": {
+		"freeflow/no-comments": "error"
 	},
 	"env": {
 		"browser": true
