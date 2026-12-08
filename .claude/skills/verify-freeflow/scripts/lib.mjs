@@ -149,3 +149,13 @@ export const boxOf = async (locator) => {
 	if (!r) throw new Error(`no bounding box for ${locator}`);
 	return { x: r.x, y: r.y, w: r.width, h: r.height };
 };
+
+// Absolute M/L/C/Q path data into its command letters and the points it visits.
+export const parsePath = (d) => {
+	const commands = d.match(/[A-Za-z]/g) ?? [];
+	const nums = (d.match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number);
+	const points = [];
+	for (let i = 0; i + 1 < nums.length; i += 2)
+		points.push({ x: nums[i], y: nums[i + 1] });
+	return { commands, points };
+};
