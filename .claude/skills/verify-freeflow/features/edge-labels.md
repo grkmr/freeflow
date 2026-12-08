@@ -7,6 +7,7 @@ Edges show a center `label`, a `startLabel` near the source and an `endLabel` ne
 - `labels-center` renders each center label exactly once.
 - `labels-ends` renders start and end labels.
 - `labels-clear` keeps every label off every node.
+- `labels-over-selected` keeps every label above edge lines after an edge is selected.
 - `labels-a11y` gives every clickable label button a non-empty accessible name.
 
 ## How to get to it (user POV)
@@ -23,6 +24,7 @@ Preconditions:
 - **Center labels.** Run `sb.mjs run edge-labels`. edges--labels shows `places` and `contains` once each. edges--clickable shows `pay`, `submit` and `book` once each.
 - **End labels.** edges--labels shows `1`, `*` and `0..1`. edges--clickable shows `on risk`.
 - **Clear of nodes.** In both stories no child of `.react-flow__edgelabel-renderer` intersects any node box.
+- **Above a selected edge.** In edges--clickable, click the `checkout` to `payment` line and press Escape. One edge has `.selected`, and at the center of every label `document.elementFromPoint` returns that label or something inside it.
 - **Accessible names.** Every `button` in `.react-flow__edgelabel-renderer` has text or an `aria-label`.
 - **Proof.** Per-step screenshots, plus `result.json` and `final.aria.yaml`.
 
