@@ -27,12 +27,12 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 ## Features
 
-- [Graph rendering](./graph-rendering.md) covers ELK auto-layout, node shapes, edge drawing and self loops across all four stories.
-- [Layout presets](./layout-presets.md) covers switching ELK algorithm, direction and edge routing from the Storybook Controls panel.
-- [Edge popover](./edge-popover.md) covers opening an edge's description from its label, its line or the keyboard, and closing it by Escape, outside click or pan.
+- [Graph rendering](./graph-rendering.md) covers ELK layout, fit view, node shapes, edge drawing, self loops and markers.
+- [Layout](./layout.md) covers algorithms, direction, edge routing, live option changes and per-node layout options.
+- [Edge popover](./edge-popover.md) covers opening an edge's description from its label, line or the keyboard, closing it, and click icons.
 - [Edge labels](./edge-labels.md) covers center, start and end labels, their placement clear of nodes, and their accessible names.
 
 ## Not yet mapped
 
-- `fitView` / `fitViewOptions` after layout. No story passes `fitView`, so there is no user path to it in Storybook yet.
+- Edge styles (edges--styles: dashed, thick, colored, animated). The story renders and graph-rendering counts its edges, but no journey asserts the styles.
 - Viewport controls (`Zoom In`, `Zoom Out`, `Fit View`, `Toggle Interactivity`). These come from React Flow itself, not freeflow.

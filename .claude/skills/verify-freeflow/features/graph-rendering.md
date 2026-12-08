@@ -1,20 +1,21 @@
 # Graph rendering
 
-A user who passes nodes and edges to `<FreeFlow>` sees them auto-laid out by ELK: nodes at distinct, non-overlapping positions, every edge drawn, round and rectangular nodes in their own shapes, and repeated self loops on one node drawn as separate loops.
+A user who passes nodes and edges to `<FreeFlow>` sees them laid out by ELK and fitted to the view. Nodes sit at distinct, non-overlapping positions, every edge is drawn, round and rectangular nodes keep their shapes, several self loops on one node are drawn apart, and markers (built-in or from `defineMarkers`) sit on the edge ends they were given.
 
 ## Sub-features
 
-- `render-layout` lays out every node at a distinct position once ELK finishes.
-- `render-no-overlap` keeps node boxes from overlapping.
+- `render-layout` lays out every node at a distinct, non-overlapping position once ELK finishes.
 - `render-edges` draws a non-empty path for every edge.
+- `render-fit-view` fits the laid-out graph to the viewport when `fitView` is set.
 - `render-shapes` renders `round` (circle) and `rectangle` nodes with their own shapes.
-- `render-custom-marker` ends an edge with a marker from `defineMarkers`.
 - `render-self-loops` draws several self loops on one node as distinct loops.
-- `render-scale` handles the generated 80-node and 180-node graphs.
+- `render-markers` puts `EDGE_MARKERS` circle, diamond and bar on the right edge ends.
+- `render-custom-marker` ends an edge with a marker from `defineMarkers`, drawn in the edge color.
+- `render-scale` handles the 180-node generated graph.
 
 ## How to get to it (user POV)
 
-- Open any story in the sidebar: FreeFlow, then Pipeline, Shop, Generated Large or Generated Huge.
+- Open any story in the sidebar. Each story focuses on one part of the graph: Nodes, then Shapes. Edges, then Markers or Self Loops. Scale, then Large Graph.
 
 ## Driving it with sb.mjs
 
@@ -22,16 +23,16 @@ Preconditions:
 
 - Baseline preconditions from the README hold.
 
-- **Each story lays out.** Open each of the four stories. Run `sb.mjs run graph-rendering`. Node counts are Pipeline 9, Shop 28, Generated Large 80 and Generated Huge 180, all at distinct positions.
-- **No overlaps.** No two `.react-flow__node` boxes intersect, checked in each story.
-- **Edges drawn.** Edge counts are 13, 47, 108 and 237, and every `path.react-flow__edge-path` has a total length above 1px.
-- **Shapes.** Pipeline shows 3 `.node-round` (fetch, log, notify) and 6 `.node-rectangle`.
-- **Custom marker.** In Pipeline, the `fetch` to `log` edge path has `marker-end="url('#freeflow-custom-marker-openArrow')"`, and that marker's path is stroked in the edge color `rgb(177, 177, 183)`.
-- **Self loops.** In Shop, `group "Edge from checkout to checkout"` matches 3 edges with 3 distinct path `d` values.
+- **Each story lays out.** Run `sb.mjs run graph-rendering`. Node and edge counts are layout--down 8/9, nodes--shapes 4/4, edges--labels 4/3, edges--markers 7/6, edges--styles 5/4, edges--self-loops 2/5, edges--clickable 6/5 and scale--large-graph 180/237. No two node boxes intersect, and every `path.react-flow__edge-path` is longer than 1px.
+- **Fit view.** In edges--clickable every node box lies inside the 1280×860 viewport, and the graph spans more than half its width.
+- **Shapes.** nodes--shapes shows 2 `.node-round` (client, cache) and 2 `.node-rectangle` (api, db).
+- **Self loops.** In edges--self-loops, `group "Edge from queue to queue"` matches 3 edges with 3 distinct path `d` values.
+- **Built-in markers.** In edges--markers, `source` to `circle` and `source` to `diamond` have `marker-end="url('#freeflow-marker-circle')"` and `url('#freeflow-marker-diamond')`, and `source` to `bar` has `marker-start="url('#freeflow-marker-bar')"`.
+- **Custom marker.** `source` to `custom` has `marker-end="url('#freeflow-custom-marker-openArrow')"`. That `<marker>` is defined once, and its path is stroked `rgb(177, 177, 183)`.
 - **Proof.** Screenshots `01.png` onward, plus `result.json`, in the run's `graph-rendering/` folder.
 
 ## Gotchas
 
-- Nodes first render stacked at the origin. Asserting before `waitForLayout` returns sees a pile of nodes, not a layout.
-- `fitView` is off. Large graphs overflow the 1280×860 viewport by design, so screenshots show only part of them. Use node counts and geometry, not a screenshot, as the proof.
-- Generated Huge takes a few seconds of ELK time on first load.
+- Nodes first render stacked at the origin. Assert only after `waitForLayout` returns.
+- Every story wrapper sets `fitView`, so screen positions depend on zoom. Compare nodes with each other, never with fixed coordinates.
+- scale--large-graph takes a few seconds of ELK time on first load.

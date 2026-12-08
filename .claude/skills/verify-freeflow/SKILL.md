@@ -5,7 +5,7 @@ description: Launch the freeflow Storybook (the React Flow + ELK auto-layout com
 
 # Verify freeflow
 
-freeflow is a React library. Users touch it as a rendered `<FreeFlow>` graph. The repo shows that graph only through Storybook (`stories/FreeFlow.stories.tsx`), so Storybook is the surface you drive. The other surface is the published npm build (`pnpm build` into `dist/`). It has no UI, and `pnpm build` plus `pnpm typecheck` cover it.
+freeflow is a React library. Users touch it as a rendered `<FreeFlow>` graph. The repo shows that graph only through Storybook (`stories/*.stories.tsx`, one small focused graph per story), so Storybook is the surface you drive. The other surface is the published npm build (`pnpm build` into `dist/`). It has no UI, and `pnpm build` plus `pnpm typecheck` cover it.
 
 Every command below runs from the repo root. One helper does everything:
 
@@ -38,9 +38,9 @@ Read-only. It checks the following:
 - the launch session still has processes
 - the process listening on the port belongs to that session
 - repo and HEAD match the launch
-- `index.json` lists the four `freeflow--*` stories
+- `index.json` lists the stories, including the probe story `layout--down`
 - Chromium resolves
-- the Pipeline story renders and finishes ELK layout with no page errors
+- `layout--down` renders and finishes ELK layout with no page errors
 
 Run it first whenever anything looks off. If "port owned by us" fails, the port belongs to someone else. Do not drive it. Pick another `--port`.
 
@@ -50,7 +50,7 @@ Journeys are scripted user paths in `journeys/<feature>.mjs`, one per file in `f
 
 ```bash
 node .claude/skills/verify-freeflow/scripts/sb.mjs run edge-popover
-node .claude/skills/verify-freeflow/scripts/sb.mjs run graph-rendering layout-presets
+node .claude/skills/verify-freeflow/scripts/sb.mjs run graph-rendering layout
 node .claude/skills/verify-freeflow/scripts/sb.mjs run all --run-id my-change
 ```
 
@@ -58,18 +58,18 @@ Each prints `PASS`/`FAIL` per step and exits non-zero if any step fails or the p
 
 Stable handles, all from the real DOM:
 
-| Thing                           | Handle                                                                                                               |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| A story, canvas only            | `http://127.0.0.1:6116/iframe.html?id=freeflow--shop&viewMode=story`                                                 |
-| A story inside the Storybook UI | `http://127.0.0.1:6116/?path=/story/freeflow--shop`, canvas in `#storybook-preview-iframe`                           |
-| Story ids                       | `freeflow--pipeline`, `freeflow--shop`, `freeflow--generated-large`, `freeflow--generated-huge`                      |
-| Layout control                  | `#control-layout` (a `<select>` in the Controls tab)                                                                 |
-| A node                          | `.react-flow__node[data-id="checkout"]`, where the id is the node label                                              |
-| An edge                         | `getByRole("group", { name: "Edge from checkout to payment" })`                                                      |
-| Edge line, clickable width      | `path.react-flow__edge-interaction` inside the edge group                                                            |
-| Edge labels                     | `.react-flow__edgelabel-renderer`. Labels of edges that have a description are `<button>`s. The rest are plain text. |
-| Edge popover                    | `getByRole("dialog", { name: "checkout to payment" })`                                                               |
-| Viewport controls               | buttons named `Zoom In`, `Zoom Out`, `Fit View`, `Toggle Interactivity`                                              |
+| Thing                           | Handle                                                                                                                                                                        |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A story, canvas only            | `http://127.0.0.1:6116/iframe.html?id=edges--clickable&viewMode=story`                                                                                                        |
+| A story inside the Storybook UI | `http://127.0.0.1:6116/?path=/story/layout--down`, canvas in `#storybook-preview-iframe`                                                                                      |
+| Story ids                       | `layout--{down,right,orthogonal,polyline,force,tree}`, `nodes--{shapes,per-node-layout-options}`, `edges--{labels,markers,styles,self-loops,clickable}`, `scale--large-graph` |
+| Layout controls                 | `#control-algorithm`, `#control-direction`, `#control-edgeRouting` (selects in the Controls tab of any Layout story)                                                          |
+| A node                          | `.react-flow__node[data-id="checkout"]`, where the id is the node label                                                                                                       |
+| An edge                         | `getByRole("group", { name: "Edge from checkout to payment" })`                                                                                                               |
+| Edge line, clickable width      | `path.react-flow__edge-interaction` inside the edge group                                                                                                                     |
+| Edge labels                     | `.react-flow__edgelabel-renderer`. Labels of edges that have a description are `<button>`s. The rest are plain text.                                                          |
+| Edge popover                    | `getByRole("dialog", { name: "checkout to payment" })`                                                                                                                        |
+| Viewport controls               | buttons named `Zoom In`, `Zoom Out`, `Fit View`, `Toggle Interactivity`                                                                                                       |
 
 Wait with `waitForLayout(page)`, never a fixed sleep. ELK runs asynchronously after React Flow measures the nodes. Nodes first appear stacked at the origin, then jump into place.
 
@@ -101,5 +101,5 @@ Signals every process in the session `launch` created, and only those. pnpm 12 g
 
 - Playwright is not a direct dependency. `lib.mjs` loads it through `@vitest/browser-playwright`. When the playwright version expects a Chromium revision missing from `~/.cache/ms-playwright`, `lib.mjs` falls back to the newest cached `chromium_headless_shell-*`. If none exists, it prints the install command.
 - `doctor`'s port-ownership and session checks read `/proc` and `ss`, so they work on Linux only.
-- `fitView` is off in every story. Graphs larger than the viewport overflow it, which is expected and not a bug. There is currently no story that exercises `fitView` after layout.
+- Every story sets `fitView`, so the graph is zoomed to fit and screen positions depend on that zoom. Compare nodes with each other, never with fixed coordinates.
 - The feature map is in `features/README.md`. Read the matching feature file before proving a change. A proof that drives one entry point while the map lists others is incomplete.

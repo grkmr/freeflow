@@ -29,6 +29,7 @@ const JOURNEYS = path.join(
 	"..",
 	"journeys",
 );
+const PROBE_STORY = "layout--down";
 const { flags, rest, port } = parseArgs(process.argv.slice(3));
 const command = process.argv[2];
 
@@ -97,21 +98,22 @@ const doctor = async () => {
 		ok("index.json", false, e.message);
 	}
 	if (stories.length) ok("index.json", true, stories.join(" "));
-	if (stories.includes("freeflow--pipeline")) {
+	ok("probe story listed", stories.includes(PROBE_STORY), PROBE_STORY);
+	if (stories.includes(PROBE_STORY)) {
 		const { browser, executablePath } = await launchBrowser();
 		ok("chromium", true, executablePath);
 		const page = await browser.newPage();
 		const errors = watchErrors(page);
 		try {
-			await page.goto(storyUrl(port, "freeflow--pipeline"));
+			await page.goto(storyUrl(port, PROBE_STORY));
 			const boxes = await waitForLayout(page, { timeout: 60000 });
 			ok(
-				"pipeline renders and lays out",
+				`${PROBE_STORY} renders and lays out`,
 				boxes.length > 0,
 				`${boxes.length} nodes`,
 			);
 		} catch (e) {
-			ok("pipeline renders and lays out", false, e.message);
+			ok(`${PROBE_STORY} renders and lays out`, false, e.message);
 		}
 		ok("no page errors", errors.length === 0, errors.join(" | ") || "none");
 		await browser.close();

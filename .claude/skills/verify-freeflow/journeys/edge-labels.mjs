@@ -6,59 +6,51 @@ import {
 	waitForLayout,
 } from "../scripts/lib.mjs";
 
-// [story, label text, node it must not cover, edge it belongs to]
-const END_LABELS = [
-	["freeflow--pipeline", "1", "transform", "transform to store, start"],
-	["freeflow--pipeline", "n", "store", "transform to store, end"],
-	["freeflow--pipeline", "on error", "validate", "validate to log, start"],
-	["freeflow--shop", "JWT", "auth", "gateway to auth, end"],
-	["freeflow--shop", "1", "cart", "cart to checkout, start"],
-	["freeflow--shop", "0..1", "checkout", "cart to checkout, end"],
-	["freeflow--shop", "1", "users", "users to postgres, start"],
-	["freeflow--shop", "*", "postgres", "users to postgres, end"],
-];
-
-const CENTER_LABELS = {
-	"freeflow--pipeline": ["raw", "rows"],
-	"freeflow--shop": ["submit", "pay", "publish"],
+const CENTER = {
+	"edges--labels": ["places", "contains"],
+	"edges--clickable": ["pay", "submit", "book"],
+};
+const END = {
+	"edges--labels": ["1", "*", "0..1"],
+	"edges--clickable": ["on risk"],
 };
 
 export default async ({ page, port, step, expect }) => {
 	const labels = page.locator(".react-flow__edgelabel-renderer");
 
-	for (const story of Object.keys(CENTER_LABELS)) {
+	for (const story of Object.keys(CENTER)) {
 		await step(`open ${story}: every center label renders once`, async () => {
 			await page.goto(storyUrl(port, story));
 			await waitForLayout(page, { timeout: 60000 });
-			for (const text of CENTER_LABELS[story]) {
+			for (const text of CENTER[story]) {
 				const n = await labels.getByText(text, { exact: true }).count();
 				expect(n === 1, `'${text}' found ${n} times`);
 			}
-			return CENTER_LABELS[story].join(", ");
+			return CENTER[story].join(", ");
 		});
 
-		for (const [, text, nodeId, edge] of END_LABELS.filter(
-			([s]) => s === story,
-		)) {
-			await step(
-				`${story}: '${text}' (${edge}) does not cover node ${nodeId}`,
-				async () => {
-					// Several edges can share a label text; none of them may cover the node.
-					const matches = labels.getByText(text, { exact: true });
-					const n = await matches.count();
-					expect(n > 0, `'${text}' not found`);
-					const node = (await nodeBoxes(page)).find((b) => b.id === nodeId);
-					for (let i = 0; i < n; i++) {
-						const label = await boxOf(matches.nth(i));
-						expect(
-							!overlaps(label, node),
-							`label at ${JSON.stringify(label)} covers ${JSON.stringify(node)}`,
-						);
-					}
-					return `${n} '${text}' label(s) clear of the node`;
-				},
-			);
-		}
+		await step(`${story}: start and end labels render`, async () => {
+			for (const text of END[story]) {
+				const n = await labels.getByText(text, { exact: true }).count();
+				expect(n > 0, `'${text}' not found`);
+			}
+			return END[story].join(", ");
+		});
+
+		await step(`${story}: no label covers a node`, async () => {
+			const nodes = await nodeBoxes(page);
+			const all = labels.locator(":scope > *");
+			const n = await all.count();
+			const hits = [];
+			for (let i = 0; i < n; i++) {
+				const label = await boxOf(all.nth(i));
+				const text = (await all.nth(i).textContent()).trim() || "(icon)";
+				for (const node of nodes)
+					if (overlaps(label, node)) hits.push(`${text} on ${node.id}`);
+			}
+			expect(hits.length === 0, hits.join(", "));
+			return `${n} labels, all clear of ${nodes.length} nodes`;
+		});
 
 		await step(
 			`${story}: every clickable edge label has an accessible name`,
