@@ -49,25 +49,25 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.8",
 		"@tsconfig/strictest": "^2.0.9",
-		"@tsdown/css": "^0.23.7",
-		"@types/node": "^26.6.6",
-		"@types/react": "^19.3.0",
+		"@tsdown/css": "^0.23.8",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
-		"@vitejs/plugin-react": "^6.3.0",
-		"@vitest/browser-playwright": "^5.1.1",
+		"@vitejs/plugin-react": "^6.3.1",
+		"@vitest/browser-playwright": "^5.1.2",
 		"bumpp": "^12.3.0",
-		"tsdown": "^0.23.7",
+		"tsdown": "^0.23.8",
 		"typescript": "^7.0.2",
-		"vite": "^8.3.8",
-		"vitest": "^5.1.1",
+		"vite": "^8.4.1",
+		"vitest": "^5.1.2",
 		"vitest-browser-react": "^2.3.0"
 	},
 	"dependencies": {
-		"@xyflow/react": "^13.0.2",
-		"elkjs": "^0.12.1"
+		"@xyflow/react": "^13.0.3",
+		"elkjs": "^0.12.2"
 	},
-	"packageManager": "pnpm@11.22.0+sha512.1ff870c4c6133dfd88fb2afc46dd13d47f09c9794b438c6fdb47ca98caf3bc16381ee0be93a091b8e3824cf01f889f46d7d9e20910fb0be1ab0fb5baa80dd621",
+	"packageManager": "pnpm@12.26.0",
 	"inlinedDependencies": {
-		"@xyflow/react": "13.0.2"
+		"@xyflow/react": "13.0.3"
 	}
 }
