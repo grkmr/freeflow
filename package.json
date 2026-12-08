@@ -36,10 +36,11 @@
 	"scripts": {
 		"build": "tsdown",
 		"dev": "tsdown --watch",
-		"play": "vite",
+		"storybook": "storybook dev -p 6006",
+		"build-storybook": "storybook build",
 		"lint": "oxlint && oxfmt --check",
 		"lint:fix": "oxlint --fix && oxfmt",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsc --noEmit && tsc -p .storybook",
 		"release": "bumpp",
 		"prepublishOnly": "pnpm run build"
 	},
@@ -48,6 +49,7 @@
 		"react-dom": "^19.2.0"
 	},
 	"devDependencies": {
+		"@storybook/react-vite": "^11.0.2",
 		"@tsconfig/strictest": "^2.0.9",
 		"@tsdown/css": "^0.23.8",
 		"@types/node": "^26.6.11",
@@ -58,8 +60,10 @@
 		"bumpp": "^12.3.0",
 		"oxfmt": "^0.82.0",
 		"oxlint": "^1.97.0",
+		"storybook": "^11.0.2",
 		"tsdown": "^0.23.8",
-		"typescript": "^7.0.2",
+		"@typescript/native": "npm:typescript@^7.0.2",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
 		"vite": "^8.4.1",
 		"vitest": "^5.1.2",
 		"vitest-browser-react": "^2.3.0"

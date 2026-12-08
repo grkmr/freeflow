@@ -7,8 +7,16 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { FreeFlow } from "../../src";
-import { GRAPHS, type PlaygroundEdge } from "./graphs";
+import preview from "../.storybook/preview";
+import { FreeFlow } from "../src";
+import {
+	type Graph,
+	huge,
+	large,
+	pipeline,
+	shop,
+	type StoryEdge,
+} from "./graphs";
 import { NODE_TYPES } from "./nodes";
 
 const BASE_OPTIONS = {
@@ -19,7 +27,7 @@ const BASE_OPTIONS = {
 	"elk.layered.spacing.nodeNodeBetweenLayers": "60",
 };
 
-const LAYOUT_PRESETS: Record<string, Record<string, string>> = {
+const LAYOUT_PRESETS = {
 	"Splines (down)": { ...BASE_OPTIONS, "elk.edgeRouting": "SPLINES" },
 	"Orthogonal (down)": { ...BASE_OPTIONS, "elk.edgeRouting": "ORTHOGONAL" },
 	"Polyline (down)": { ...BASE_OPTIONS, "elk.edgeRouting": "POLYLINE" },
@@ -35,27 +43,9 @@ const LAYOUT_PRESETS: Record<string, Record<string, string>> = {
 	},
 	"Force (straight)": { "elk.algorithm": "force" },
 	"Tree (mrtree)": { "elk.algorithm": "mrtree" },
-};
+} satisfies Record<string, Record<string, string>>;
 
-const Select = ({
-	value,
-	options,
-	onChange,
-}: {
-	value: string;
-	options: string[];
-	onChange: (value: string) => void;
-}) => (
-	<select value={value} onChange={(e) => onChange(e.target.value)}>
-		{options.map((name) => (
-			<option key={name} value={name}>
-				{name}
-			</option>
-		))}
-	</select>
-);
-
-type OpenEdge = { edge: PlaygroundEdge; x: number; y: number };
+type OpenEdge = { edge: StoryEdge; x: number; y: number };
 
 const getAnchor = (event: MouseEvent<Element>) => {
 	if (event.detail > 0) return { x: event.clientX, y: event.clientY };
@@ -121,17 +111,16 @@ const EdgePopover = ({
 	);
 };
 
-export function App() {
-	const [graph, setGraph] = useState(Object.keys(GRAPHS)[0] ?? "");
-	const [preset, setPreset] = useState(Object.keys(LAYOUT_PRESETS)[0] ?? "");
-
+const GraphStory = ({
+	graph: { nodes, edges: graphEdges },
+	layout,
+}: {
+	graph: Graph;
+	layout: keyof typeof LAYOUT_PRESETS;
+}) => {
 	const [openEdge, setOpenEdge] = useState<OpenEdge>();
 	const closePopover = useCallback(() => setOpenEdge(undefined), []);
 
-	const { nodes, edges: graphEdges } = GRAPHS[graph] ?? {
-		nodes: [],
-		edges: [],
-	};
 	const edges = useMemo(
 		() =>
 			graphEdges.map((edge) =>
@@ -147,37 +136,30 @@ export function App() {
 	);
 
 	return (
-		<div style={{ height: "100vh", width: "100%", position: "relative" }}>
-			<div
-				style={{
-					position: "absolute",
-					top: 12,
-					left: 12,
-					zIndex: 10,
-					display: "flex",
-					gap: 8,
-				}}
-			>
-				<Select
-					value={graph}
-					options={Object.keys(GRAPHS)}
-					onChange={setGraph}
-				/>
-				<Select
-					value={preset}
-					options={Object.keys(LAYOUT_PRESETS)}
-					onChange={setPreset}
-				/>
-			</div>
+		<div style={{ height: "100vh", width: "100%" }}>
 			<FreeFlow
-				key={graph}
 				nodes={nodes}
 				nodeTypes={NODE_TYPES}
 				edges={edges}
-				layoutOptions={LAYOUT_PRESETS[preset]}
+				layoutOptions={LAYOUT_PRESETS[layout]}
 				onMoveStart={closePopover}
 			/>
 			{openEdge && <EdgePopover open={openEdge} onClose={closePopover} />}
 		</div>
 	);
-}
+};
+
+const meta = preview.meta({
+	title: "FreeFlow",
+	component: GraphStory,
+	argTypes: {
+		graph: { table: { disable: true } },
+		layout: { control: "select", options: Object.keys(LAYOUT_PRESETS) },
+	},
+	args: { layout: "Splines (down)" },
+});
+
+export const Pipeline = meta.story({ args: { graph: pipeline } });
+export const Shop = meta.story({ args: { graph: shop } });
+export const GeneratedLarge = meta.story({ args: { graph: large } });
+export const GeneratedHuge = meta.story({ args: { graph: huge } });
