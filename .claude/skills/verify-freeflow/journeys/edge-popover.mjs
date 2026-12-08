@@ -10,7 +10,6 @@ export default async ({ page, port, step, expect }) => {
 		Math.abs(d.x - (b.x + b.w / 2)) < d.w + 40 &&
 		Math.abs(d.y - (b.y + b.h / 2)) < d.h + 40;
 
-	// A pane point inside no node and on no label, so a click there is "outside".
 	const emptyPoint = async () => {
 		const boxes = await nodeBoxes(page);
 		const { width, height } = page.viewportSize();
