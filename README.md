@@ -105,6 +105,36 @@ Your node components need a target and a source `Handle`, otherwise React Flow d
 
 Self-loops (`source === target`) are supported, also several on one node.
 
+### Custom markers
+
+Define your own markers with `defineMarkers`, pass them to `FreeFlow` as `markers`, and use their ids as `markerStart` or `markerEnd`. Draw each marker in a 10×10 box pointing right, with its tip at `x = 10`. `currentColor` is the edge stroke color, and `size` is the rendered size in pixels. A marker flips automatically when used as `markerStart`.
+
+```tsx
+import { defineMarkers, FreeFlow } from "@grkmr/freeflow";
+
+const MARKERS = defineMarkers({
+	openArrow: {
+		size: 12,
+		children: (
+			<path
+				d="M 1 1 L 10 5 L 1 9"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+			/>
+		),
+	},
+});
+
+const edges = [
+	{ id: "a-b", source: "a", target: "b", markerEnd: MARKERS.ids.openArrow },
+];
+
+<FreeFlow nodes={nodes} edges={edges} markers={MARKERS} />;
+```
+
+`MARKERS.ids` is typed, so a misspelled marker name is a type error. Define the markers outside your component.
+
 ## Layout
 
 Pass [ELK layout options](https://eclipse.dev/elk/reference/options.html) as `layoutOptions`. The default is a top-down layered layout with curved edges:

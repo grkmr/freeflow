@@ -15,6 +15,7 @@ import {
 	large,
 	pipeline,
 	shop,
+	STORY_MARKERS,
 	type StoryEdge,
 } from "./graphs";
 import { NODE_TYPES } from "./nodes";
@@ -141,6 +142,7 @@ const GraphStory = ({
 				nodes={nodes}
 				nodeTypes={NODE_TYPES}
 				edges={edges}
+				markers={STORY_MARKERS}
 				layoutOptions={LAYOUT_PRESETS[layout]}
 				onMoveStart={closePopover}
 			/>

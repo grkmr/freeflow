@@ -15,7 +15,7 @@ export type Markers<
 	readonly shapes: Readonly<Record<Name, MarkerShape>>;
 };
 
-export const createMarkers = <Name extends string, Prefix extends string>(
+const createMarkers = <Name extends string, Prefix extends string>(
 	prefix: Prefix,
 	shapes: Record<Name, MarkerShape>,
 ): Markers<Name, Prefix> => ({
@@ -42,30 +42,37 @@ const BUILT_IN_MARKERS = createMarkers("freeflow-marker", {
 
 export const EDGE_MARKERS = BUILT_IN_MARKERS.ids;
 
-export const EdgeMarkerDefinitions = () => (
+export const defineMarkers = <Name extends string>(
+	shapes: Record<Name, MarkerShape>,
+) => createMarkers("freeflow-custom-marker", shapes);
+
+const markerElements = ({ ids, shapes }: Markers) =>
+	Object.entries<MarkerShape>(shapes).map(([name, { size, children }]) => (
+		<marker
+			key={ids[name]}
+			id={ids[name]}
+			viewBox="0 0 10 10"
+			refX={10}
+			refY={5}
+			markerWidth={size}
+			markerHeight={size}
+			orient="auto-start-reverse"
+			markerUnits="userSpaceOnUse"
+			style={{ color: MARKER_COLOR }}
+		>
+			{children}
+		</marker>
+	));
+
+export const EdgeMarkerDefinitions = ({
+	markers,
+}: {
+	markers?: Markers | undefined;
+}) => (
 	<svg style={{ position: "absolute", width: 0, height: 0 }} aria-hidden="true">
 		<defs>
-			{(
-				Object.keys(BUILT_IN_MARKERS.shapes) as (keyof typeof EDGE_MARKERS)[]
-			).map((name) => {
-				const { size, children } = BUILT_IN_MARKERS.shapes[name];
-				return (
-					<marker
-						key={name}
-						id={BUILT_IN_MARKERS.ids[name]}
-						viewBox="0 0 10 10"
-						refX={10}
-						refY={5}
-						markerWidth={size}
-						markerHeight={size}
-						orient="auto-start-reverse"
-						markerUnits="userSpaceOnUse"
-						style={{ color: MARKER_COLOR }}
-					>
-						{children}
-					</marker>
-				);
-			})}
+			{markerElements(BUILT_IN_MARKERS)}
+			{markers && markerElements(markers)}
 		</defs>
 	</svg>
 );

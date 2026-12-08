@@ -1,4 +1,4 @@
-import { EDGE_MARKERS, type EdgeType, MarkerType } from "../src";
+import { defineMarkers, EDGE_MARKERS, type EdgeType, MarkerType } from "../src";
 import type { RectangleNode, RoundNode } from "./nodes";
 
 const WarningIcon = () => (
@@ -8,6 +8,20 @@ const WarningIcon = () => (
 		<circle cx="6" cy="9.1" r="0.8" fill="#ffffff" />
 	</svg>
 );
+
+export const STORY_MARKERS = defineMarkers({
+	openArrow: {
+		size: 12,
+		children: (
+			<path
+				d="M 1 1 L 10 5 L 1 9"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+			/>
+		),
+	},
+});
 
 export type StoryEdge = EdgeType & { description?: string };
 
@@ -77,7 +91,7 @@ export const pipeline = createGraph(
 			},
 		],
 		["fetch", "cache", { description: "Responses are cached for 5 minutes." }],
-		["fetch", "log"],
+		["fetch", "log", { markerEnd: STORY_MARKERS.ids.openArrow }],
 		["parse", "validate"],
 		["parse", "enrich"],
 		["cache", "enrich"],
