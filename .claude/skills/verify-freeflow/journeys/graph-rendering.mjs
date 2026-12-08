@@ -67,6 +67,27 @@ export default async ({ page, port, step, expect }) => {
 	);
 
 	await step(
+		"pipeline: the custom openArrow marker ends fetch to log",
+		async () => {
+			await page.goto(storyUrl(port, "freeflow--pipeline"));
+			await waitForLayout(page);
+			const id = "freeflow-custom-marker-openArrow";
+			const end = await page
+				.getByRole("group", { name: "Edge from fetch to log" })
+				.locator("path.react-flow__edge-path")
+				.getAttribute("marker-end");
+			expect(end === `url('#${id}')`, `marker-end is ${end}`);
+			const defs = await page.locator(`marker#${id}`).count();
+			expect(defs === 1, `${defs} <marker id="${id}"> definitions rendered`);
+			const stroke = await page
+				.locator(`marker#${id} path`)
+				.evaluate((p) => getComputedStyle(p).stroke);
+			expect(stroke === "rgb(177, 177, 183)", `marker stroke is ${stroke}`);
+			return `marker-end ${end}, drawn in the edge stroke color`;
+		},
+	);
+
+	await step(
 		"shop: the three checkout self loops render as separate loops",
 		async () => {
 			await page.goto(storyUrl(port, "freeflow--shop"));
