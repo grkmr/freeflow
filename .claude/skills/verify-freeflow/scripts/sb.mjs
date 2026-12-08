@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-// Drive the freeflow Storybook for verification.
-//   sb.mjs launch  [--port N]             start a Storybook dev server we own
-//   sb.mjs doctor  [--port N]             read-only health check of that server
-//   sb.mjs run     <journey...|all> [--port N] [--run-id ID]
-//   sb.mjs cleanup [--port N]             stop what launch started, keep artifacts
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import net from "node:net";
@@ -291,7 +286,15 @@ const run = async () => {
 
 const commands = { launch, doctor, run, cleanup };
 if (!commands[command]) {
-	console.error("usage: sb.mjs launch|doctor|run|cleanup [--port N]");
+	console.error(
+		[
+			"usage:",
+			"  sb.mjs launch  [--port N]                                start a Storybook dev server we own",
+			"  sb.mjs doctor  [--port N]                                read-only health check of that server",
+			"  sb.mjs run     <journey...|all> [--port N] [--run-id ID]  drive journeys, keep evidence",
+			"  sb.mjs cleanup [--port N]                                stop what launch started, keep artifacts",
+		].join("\n"),
+	);
 	process.exit(2);
 }
 process.exit((await commands[command]()) ? 0 : 1);

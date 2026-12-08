@@ -235,7 +235,6 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 	return (
 		<>
 			{onClick ? (
-				// biome-ignore lint/a11y/noStaticElementInteractions: keyboard users use the label / icon buttons
 				<g className={styles["clickableEdge"]} onClick={onClick}>
 					{baseEdge}
 				</g>

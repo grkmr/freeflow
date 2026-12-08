@@ -18,9 +18,7 @@ type UseLayoutProps = {
 	nodes: Node[];
 	edges: LayoutEdgeType[];
 	layoutOptions?: Record<string, string> | undefined;
-	// Fits the view once a layout is applied; the nodes only get their
-	// positions then, so React Flow's own initial fitView sees them at (0, 0).
-	fitView?: boolean | undefined;
+	fitViewAfterLayout?: boolean | undefined;
 	fitViewOptions?: FitViewOptions | undefined;
 };
 
@@ -29,7 +27,7 @@ export const useLayout = ({
 	nodes,
 	edges,
 	layoutOptions,
-	fitView,
+	fitViewAfterLayout,
 	fitViewOptions,
 }: UseLayoutProps) => {
 	const { getNodes, setNodes, setEdges, fitView: fitViewport } = useReactFlow();
@@ -38,7 +36,7 @@ export const useLayout = ({
 	const layoutFunction = LAYOUT_ENGINE_MAP[engine];
 
 	const onLayout = useEffectEvent(() => {
-		if (fitView) fitViewport(fitViewOptions);
+		if (fitViewAfterLayout) fitViewport(fitViewOptions);
 	});
 
 	useEffect(() => {
