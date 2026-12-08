@@ -1,0 +1,79 @@
+{
+	"name": "@grkmr/freeflow",
+	"type": "module",
+	"version": "0.1.5",
+	"description": "React Flow graphs laid out automatically with ELK: routed edges, labels, markers and clickable edges.",
+	"keywords": [
+		"react",
+		"react-flow",
+		"xyflow",
+		"elk",
+		"graph",
+		"layout",
+		"diagram"
+	],
+	"author": "grkmr",
+	"license": "MIT",
+	"homepage": "https://github.com/grkmr/freeflow#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/grkmr/freeflow.git"
+	},
+	"bugs": {
+		"url": "https://github.com/grkmr/freeflow/issues"
+	},
+	"exports": {
+		".": "./dist/index.js",
+		"./package.json": "./package.json",
+		"./style.css": "./dist/style.css"
+	},
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch",
+		"storybook": "storybook dev -p 6006",
+		"build-storybook": "storybook build",
+		"lint": "oxlint && oxfmt --check",
+		"lint:fix": "oxlint --fix && oxfmt",
+		"typecheck": "tsc --noEmit && tsc -p .storybook",
+		"release": "bumpp",
+		"prepublishOnly": "pnpm run build"
+	},
+	"peerDependencies": {
+		"react": "^19.2.0",
+		"react-dom": "^19.2.0"
+	},
+	"devDependencies": {
+		"@storybook/react-vite": "^11.0.2",
+		"@tsconfig/strictest": "^2.0.9",
+		"@tsdown/css": "^0.23.8",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"@vitest/browser-playwright": "^5.1.2",
+		"bumpp": "^12.3.0",
+		"oxfmt": "^0.82.0",
+		"oxlint": "^1.97.0",
+		"storybook": "^11.0.2",
+		"tsdown": "^0.23.8",
+		"@typescript/native": "npm:typescript@^7.0.2",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"vite": "^8.4.1",
+		"vitest": "^5.1.2",
+		"vitest-browser-react": "^2.3.0"
+	},
+	"dependencies": {
+		"@xyflow/react": "^13.0.3",
+		"elkjs": "^0.12.2"
+	},
+	"packageManager": "pnpm@12.26.0",
+	"inlinedDependencies": {
+		"@xyflow/react": "13.0.3"
+	}
+}
