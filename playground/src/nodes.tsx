@@ -4,7 +4,7 @@ import {
 	type NodeTypes,
 	Position,
 } from "@xyflow/react";
-import type { CircleNode, RectangleNode as RectangleBase } from "../src";
+import type { CircleNode, RectangleNode as RectangleBase } from "../../src";
 
 type LabelData = { label: string };
 

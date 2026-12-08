@@ -1,4 +1,4 @@
-import { EDGE_MARKERS, type EdgeType, MarkerType } from "../src";
+import { EDGE_MARKERS, type EdgeType, MarkerType } from "../../src";
 import type { RectangleNode, RoundNode } from "./nodes";
 
 const WarningIcon = () => (
@@ -9,14 +9,11 @@ const WarningIcon = () => (
 	</svg>
 );
 
-export type StoryEdge = EdgeType & { description?: string };
+export type PlaygroundEdge = EdgeType & { description?: string };
 
-export type Graph = {
-	nodes: (RoundNode | RectangleNode)[];
-	edges: StoryEdge[];
-};
+type Graph = { nodes: (RoundNode | RectangleNode)[]; edges: PlaygroundEdge[] };
 
-type Connection = [string, string, Partial<StoryEdge>?];
+type Connection = [string, string, Partial<PlaygroundEdge>?];
 
 const ASYNC: Partial<EdgeType> = {
 	style: { strokeDasharray: "6 4" },
@@ -66,7 +63,7 @@ const createGraph = (
 	};
 };
 
-export const pipeline = createGraph(
+const pipeline = createGraph(
 	[
 		[
 			"fetch",
@@ -100,7 +97,7 @@ export const pipeline = createGraph(
 	["fetch", "log", "notify"],
 );
 
-export const shop = createGraph(
+const shop = createGraph(
 	[
 		["web", "gateway"],
 		["mobile", "gateway"],
@@ -217,5 +214,15 @@ const generateGraph = (layerCount: number, maxWidth: number, seed: number) => {
 	return createGraph([...connections.values()], roundIds);
 };
 
-export const large = generateGraph(14, 10, 1);
-export const huge = generateGraph(24, 16, 7);
+const large = generateGraph(14, 10, 1);
+const huge = generateGraph(24, 16, 7);
+
+const describe = (name: string, graph: Graph) =>
+	`${name} (${graph.nodes.length} nodes, ${graph.edges.length} edges)`;
+
+export const GRAPHS: Record<string, Graph> = {
+	[describe("Pipeline", pipeline)]: pipeline,
+	[describe("Shop", shop)]: shop,
+	[describe("Generated large", large)]: large,
+	[describe("Generated huge", huge)]: huge,
+};

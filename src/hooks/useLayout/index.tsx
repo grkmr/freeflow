@@ -4,7 +4,7 @@ import {
 	useNodesInitialized,
 	useReactFlow,
 } from "@xyflow/react";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useRef } from "react";
 import type { LayoutEdgeType } from "../../edges/edge";
 import { clipEdgesToShapes } from "./clipToShape";
 import { elkLayout } from "./engines/elk";
@@ -37,9 +37,8 @@ export const useLayout = ({
 
 	const layoutFunction = LAYOUT_ENGINE_MAP[engine];
 
-	const onLayout = useEffectEvent(() => {
-		if (fitView) fitViewport(fitViewOptions);
-	});
+	const fitViewRef = useRef({ fitView, fitViewOptions });
+	fitViewRef.current = { fitView, fitViewOptions };
 
 	useEffect(() => {
 		if (!nodesInitialized) return;
@@ -67,7 +66,8 @@ export const useLayout = ({
 			if (cancelled) return;
 			setNodes(result.nodes);
 			setEdges(clipEdgesToShapes(result.edges, result.nodes));
-			onLayout();
+			const { fitView, fitViewOptions } = fitViewRef.current;
+			if (fitView) fitViewport(fitViewOptions);
 		});
 
 		return () => {
@@ -82,5 +82,6 @@ export const useLayout = ({
 		getNodes,
 		setNodes,
 		setEdges,
+		fitViewport,
 	]);
 };
