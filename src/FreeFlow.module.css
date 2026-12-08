@@ -8,3 +8,9 @@
 .freeFlow :global(.react-flow__handle) {
 	opacity: 0;
 }
+
+/* React Flow raises a selected edge to z-index 1000. Labels must stay
+   above every edge line, selected or not. */
+.freeFlow :global(.react-flow__edgelabel-renderer) {
+	z-index: 1001;
+}
