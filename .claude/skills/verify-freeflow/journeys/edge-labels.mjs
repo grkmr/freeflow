@@ -71,4 +71,44 @@ export default async ({ page, port, step, expect }) => {
 			},
 		);
 	}
+
+	await step(
+		"edges--clickable: after selecting an edge, every label stays on top of the lines",
+		async () => {
+			await page.goto(storyUrl(port, "edges--clickable"));
+			await waitForLayout(page, { timeout: 60000 });
+			const pt = await page
+				.getByRole("group", { name: "Edge from checkout to payment" })
+				.locator("path.react-flow__edge-interaction")
+				.evaluate((p) => {
+					const at = p.getPointAtLength(p.getTotalLength() * 0.2);
+					const m = p.getScreenCTM();
+					return {
+						x: at.x * m.a + at.y * m.c + m.e,
+						y: at.x * m.b + at.y * m.d + m.f,
+					};
+				});
+			await page.mouse.click(pt.x, pt.y);
+			await page.keyboard.press("Escape");
+			const selected = await page.locator(".react-flow__edge.selected").count();
+			expect(selected === 1, `${selected} selected edges after the click`);
+			const covered = await labels.locator(":scope > *").evaluateAll((els) =>
+				els
+					.filter((el) => {
+						const r = el.getBoundingClientRect();
+						const top = document.elementFromPoint(
+							r.x + r.width / 2,
+							r.y + r.height / 2,
+						);
+						return !el.contains(top);
+					})
+					.map((el) => el.textContent.trim() || "(icon)"),
+			);
+			expect(
+				covered.length === 0,
+				`covered by an edge line: ${covered.join(", ")}`,
+			);
+			return "checkout to payment selected; all labels still on top";
+		},
+	);
 };

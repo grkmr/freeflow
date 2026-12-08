@@ -150,9 +150,13 @@ export const boxOf = async (locator) => {
 	return { x: r.x, y: r.y, w: r.width, h: r.height };
 };
 
-// Absolute M/L/C/Q path data into its command letters and the points it visits.
 export const parsePath = (d) => {
 	const commands = d.match(/[A-Za-z]/g) ?? [];
+	const unsupported = commands.filter((c) => !"MLCQ".includes(c));
+	if (unsupported.length)
+		throw new Error(
+			`parsePath reads absolute M/L/C/Q only, got ${[...new Set(unsupported)].join("")} in "${d.slice(0, 60)}"`,
+		);
 	const nums = (d.match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number);
 	const points = [];
 	for (let i = 0; i + 1 < nums.length; i += 2)
