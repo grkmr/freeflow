@@ -65,7 +65,7 @@ const InnerFlow = ({
 		nodes,
 		edges: layoutEdges,
 		layoutOptions,
-		fitView,
+		fitViewAfterLayout: fitView,
 		fitViewOptions,
 	});
 

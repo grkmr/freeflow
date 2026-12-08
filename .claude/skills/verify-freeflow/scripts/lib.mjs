@@ -37,9 +37,6 @@ const statFields = (pid) => {
 	}
 };
 
-// launch spawns Storybook detached, which makes it a session leader. pnpm 12
-// moves its children into their own process groups, but they all keep this
-// session id, so the session is what "processes we started" means.
 export const sessionOf = (pid) => Number(statFields(pid)?.[3]) || null;
 
 export const sessionPids = (sid) =>
@@ -49,15 +46,12 @@ export const sessionPids = (sid) =>
 		.map(Number)
 		.filter((pid) => sessionOf(pid) === sid);
 
-// playwright is a transitive dependency of @vitest/browser-playwright.
 const loadPlaywright = () => {
 	const req = createRequire(path.join(REPO, "package.json"));
 	const viaVitest = createRequire(req.resolve("@vitest/browser-playwright"));
 	return viaVitest("playwright");
 };
 
-// The installed playwright may expect a browser revision the cache lacks.
-// Fall back to the newest cached headless shell before giving up.
 const resolveExecutable = (chromium) => {
 	if (fs.existsSync(chromium.executablePath())) return undefined;
 	const cache = path.join(os.homedir(), ".cache", "ms-playwright");
@@ -121,8 +115,6 @@ export const nodeBoxes = (scope) =>
 		}),
 	);
 
-// ELK runs async after React Flow measures nodes. Layout is done when every
-// node has left the origin and positions hold still across two samples.
 export const waitForLayout = async (scope, { timeout = 30000 } = {}) => {
 	await scope
 		.locator(".react-flow__node")
@@ -150,9 +142,13 @@ export const boxOf = async (locator) => {
 	return { x: r.x, y: r.y, w: r.width, h: r.height };
 };
 
-// Absolute M/L/C/Q path data into its command letters and the points it visits.
 export const parsePath = (d) => {
 	const commands = d.match(/[A-Za-z]/g) ?? [];
+	const unsupported = commands.filter((c) => !"MLCQ".includes(c));
+	if (unsupported.length)
+		throw new Error(
+			`parsePath reads absolute M/L/C/Q only, got ${[...new Set(unsupported)].join("")} in "${d.slice(0, 60)}"`,
+		);
 	const nums = (d.match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number);
 	const points = [];
 	for (let i = 0; i + 1 < nums.length; i += 2)

@@ -38,7 +38,7 @@
 		"dev": "tsdown --watch",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
-		"lint": "oxlint && oxfmt --check",
+		"lint": "oxlint && node lint/no-css-comments.js && oxfmt --check",
 		"lint:fix": "oxlint --fix && oxfmt",
 		"typecheck": "tsc --noEmit && tsc -p .storybook",
 		"release": "bumpp",
