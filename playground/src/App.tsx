@@ -72,7 +72,7 @@ const EdgePopover = ({
 	open: OpenEdge;
 	onClose: () => void;
 }) => {
-	const ref = useRef<HTMLDivElement>(null);
+	const ref = useRef<HTMLDialogElement>(null);
 	const [position, setPosition] = useState({ left: x, top: y });
 
 	useLayoutEffect(() => {
@@ -105,10 +105,10 @@ const EdgePopover = ({
 	}, [onClose]);
 
 	return (
-		<div
+		<dialog
+			open
 			ref={ref}
 			className="edge-popover"
-			role="dialog"
 			aria-label={`${edge.source} to ${edge.target}`}
 			tabIndex={-1}
 			style={position}
@@ -117,7 +117,7 @@ const EdgePopover = ({
 				{edge.source} → {edge.target}
 			</h2>
 			<p>{edge.description}</p>
-		</div>
+		</dialog>
 	);
 };
 
