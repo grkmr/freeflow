@@ -11,7 +11,7 @@ import {
 import { type MouseEvent, type ReactNode, useId } from "react";
 import type { Position } from "../types/FreeFlow";
 import styles from "./edge.module.css";
-import { measureLabel } from "./labels";
+import { hasClickIcon, measureLabel } from "./labels";
 import { EdgeMarker, type MarkerShape } from "./markers";
 import {
 	type EdgePath,
@@ -42,9 +42,6 @@ export type LayoutEdgeType = Edge<
 >;
 
 const DEFAULT_MARKER_COLOR = "var(--xy-edge-stroke, #b1b1b7)";
-
-export const hasClickIcon = (data: LayoutEdgeType["data"]) =>
-	Boolean(data?.onClick) && data?.clickIcon !== null;
 
 const InfoIcon = () => (
 	<svg viewBox="0 0 12 12" aria-hidden="true">

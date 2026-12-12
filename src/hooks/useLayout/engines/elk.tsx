@@ -1,13 +1,11 @@
 import type { Node } from "@xyflow/react";
 import ELK, { type ElkNode } from "elkjs/lib/elk.bundled.js";
-import type { ReactNode } from "react";
-import {
-	type EdgeLabelKind,
-	type EdgeRoute,
-	hasClickIcon,
-	type LayoutEdgeType,
+import type {
+	EdgeLabelKind,
+	EdgeRoute,
+	LayoutEdgeType,
 } from "../../../edges/edge";
-import { measureCenterLabel, measureLabel } from "../../../edges/labels";
+import { getLabels } from "../../../edges/labels";
 import { cubics, lines } from "../../../edges/paths";
 import type { FreeFlowNode } from "../../../types/FreeFlow";
 
@@ -17,34 +15,6 @@ const LABEL_PLACEMENTS: Record<EdgeLabelKind, string> = {
 	start: "TAIL",
 	end: "HEAD",
 	center: "CENTER",
-};
-
-const getLabels = (edge: LayoutEdgeType) => {
-	const hasIcon = hasClickIcon(edge.data);
-	const labels: [
-		EdgeLabelKind,
-		ReactNode,
-		{ width: number; height: number },
-	][] = [];
-
-	if (edge.data?.startLabel != null) {
-		labels.push([
-			"start",
-			edge.data.startLabel,
-			measureLabel(edge.data.startLabel),
-		]);
-	}
-	if (edge.data?.endLabel != null) {
-		labels.push(["end", edge.data.endLabel, measureLabel(edge.data.endLabel)]);
-	}
-	if (edge.label != null || hasIcon) {
-		labels.push([
-			"center",
-			edge.label,
-			measureCenterLabel(edge.label, hasIcon),
-		]);
-	}
-	return labels;
 };
 
 const labelId = (edgeId: string, kind: EdgeLabelKind) => `${edgeId}:${kind}`;
