@@ -21,9 +21,9 @@ The JavaScript itself imports no CSS, so it also works where packages aren't bun
 ```tsx
 import {
 	type CircleNode,
+	EDGE_MARKERS,
 	type EdgeType,
 	FreeFlow,
-	MarkerType,
 	type RectangleNode,
 } from "@grkmr/freeflow";
 import "@grkmr/freeflow/style.css";
@@ -63,7 +63,7 @@ const edges: EdgeType[] = [
 		source: "a",
 		target: "b",
 		label: "raw",
-		markerEnd: { type: MarkerType.ArrowClosed },
+		markerEnd: EDGE_MARKERS.arrowClosed,
 	},
 ];
 
@@ -94,48 +94,47 @@ Your node components don't need a `Handle`. React Flow draws no edges for a node
 
 ## Edges
 
-| Field                      | Description                                                                                                           |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `id`, `source`, `target`   | Like React Flow. Ids must be unique.                                                                                  |
-| `label`                    | Label in the middle of the edge.                                                                                      |
-| `startLabel`, `endLabel`   | Labels at the source and target end.                                                                                  |
-| `style`                    | SVG styles, e.g. `{ strokeWidth: 3 }` or `{ strokeDasharray: "6 4" }`.                                                |
-| `animated`                 | Moving dashes.                                                                                                        |
-| `markerStart`, `markerEnd` | `{ type: MarkerType.Arrow }`, `{ type: MarkerType.ArrowClosed }` or one of `EDGE_MARKERS.circle`, `.diamond`, `.bar`. |
-| `onClick`                  | `(edge, event) => void`. Makes the line, its labels and an icon clickable.                                            |
-| `clickIcon`                | Icon of clickable edges. An info icon by default, `null` hides it.                                                    |
+| Field                      | Description                                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `source`, `target`   | Like React Flow. Ids must be unique.                                                                                                         |
+| `label`                    | Label in the middle of the edge.                                                                                                             |
+| `startLabel`, `endLabel`   | Labels at the source and target end.                                                                                                         |
+| `style`                    | SVG styles, e.g. `{ strokeWidth: 3 }` or `{ strokeDasharray: "6 4" }`.                                                                       |
+| `animated`                 | Moving dashes.                                                                                                                               |
+| `markerStart`, `markerEnd` | A marker shape: one of `EDGE_MARKERS.arrow`, `.arrowClosed`, `.circle`, `.diamond`, `.bar`, or your own. Drawn in the edge's `style.stroke`. |
+| `onClick`                  | `(edge, event) => void`. Makes the line, its labels and an icon clickable.                                                                   |
+| `clickIcon`                | Icon of clickable edges. An info icon by default, `null` hides it.                                                                           |
 
 Self-loops (`source === target`) are supported, also several on one node.
 
 ### Custom markers
 
-Define your own markers with `defineMarkers`, pass them to `FreeFlow` as `markers`, and use their ids as `markerStart` or `markerEnd`. Draw each marker in a 10×10 box pointing right, with its tip at `x = 10`. `currentColor` is the edge stroke color, and `size` is the rendered size in pixels. A marker flips automatically when used as `markerStart`.
+A marker is a shape: a `size` in pixels and SVG `children` drawn in a 10×10 box pointing right, with the tip at `x = 10`. Use `currentColor` for the parts that take the edge's color. Each edge draws its own markers in its `style.stroke`, or React Flow's default edge color without one. A shape's optional `color` overrides that, for example `{ ...EDGE_MARKERS.diamond, color: "#2563eb" }`. A marker flips automatically when used as `markerStart`.
 
 ```tsx
-import { defineMarkers, FreeFlow } from "@grkmr/freeflow";
+import type { MarkerShape } from "@grkmr/freeflow";
 
-const MARKERS = defineMarkers({
-	openArrow: {
-		size: 12,
-		children: (
-			<path
-				d="M 1 1 L 10 5 L 1 9"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth={1.5}
-			/>
-		),
-	},
-});
+const HOLLOW_DIAMOND: MarkerShape = {
+	size: 14,
+	children: (
+		<path
+			d="M 0.5 5 L 5 1.5 L 9.5 5 L 5 8.5 Z"
+			fill="#ffffff"
+			stroke="currentColor"
+		/>
+	),
+};
 
 const edges = [
-	{ id: "a-b", source: "a", target: "b", markerEnd: MARKERS.ids.openArrow },
+	{
+		id: "a-b",
+		source: "a",
+		target: "b",
+		style: { stroke: "#e11d48" },
+		markerEnd: HOLLOW_DIAMOND,
+	},
 ];
-
-<FreeFlow nodes={nodes} edges={edges} markers={MARKERS} />;
 ```
-
-`MARKERS.ids` is typed, so a misspelled marker name is a type error. Define the markers outside your component.
 
 ## Layout
 
@@ -154,6 +153,23 @@ const layoutOptions = {
 `elk.edgeRouting` can be `SPLINES`, `ORTHOGONAL` or `POLYLINE`. The `layered` algorithm also places the labels and makes room for them.
 
 All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
+
+## Canvas
+
+FreeFlow renders no background and no controls. Add React Flow's components as children, with your own buttons if you like:
+
+```tsx
+import { Background, ControlButton, Controls } from "@xyflow/react";
+
+<FreeFlow nodes={nodes} edges={edges}>
+	<Background />
+	<Controls showInteractive={false}>
+		<ControlButton onClick={download} title="Download">
+			<DownloadIcon />
+		</ControlButton>
+	</Controls>
+</FreeFlow>;
+```
 
 ## Development
 

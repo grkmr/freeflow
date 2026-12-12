@@ -8,10 +8,11 @@ import {
 	useEdgesStore,
 	useInternalNode,
 } from "@xyflow/react";
-import type { MouseEvent, ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useId } from "react";
 import type { Position } from "../types/FreeFlow";
 import styles from "./edge.module.css";
 import { measureLabel } from "./labels";
+import { EdgeMarker, type MarkerShape } from "./markers";
 import {
 	type EdgePath,
 	getDistanceAlong,
@@ -34,9 +35,13 @@ export type LayoutEdgeType = Edge<
 		endLabel?: ReactNode;
 		onClick?: ((event: MouseEvent<Element>) => void) | undefined;
 		clickIcon?: ReactNode;
+		markerStart?: MarkerShape | undefined;
+		markerEnd?: MarkerShape | undefined;
 	},
 	"layout"
 >;
+
+const DEFAULT_MARKER_COLOR = "var(--xy-edge-stroke, #b1b1b7)";
 
 export const hasClickIcon = (data: LayoutEdgeType["data"]) =>
 	Boolean(data?.onClick) && data?.clickIcon !== null;
@@ -163,6 +168,7 @@ const EdgeLabel = ({
 };
 
 export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
+	const markerId = useId();
 	const sourceNode = useInternalNode(props.source);
 	const targetNode = useInternalNode(props.target);
 	const isSelfLoop = props.source === props.target;
@@ -225,16 +231,40 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 	};
 	const endDistance = Math.min(END_LABEL_DISTANCE, length / 3);
 
-	const { id, style, markerStart, markerEnd, interactionWidth } = props;
+	const { id, style, interactionWidth } = props;
+	const { markerStart, markerEnd } = data ?? {};
+	const markerColor = style?.stroke ?? DEFAULT_MARKER_COLOR;
+	const startMarkerId = `${markerId}-start`;
+	const endMarkerId = `${markerId}-end`;
 	const baseEdge = (
-		<BaseEdge
-			id={id}
-			path={edgePath}
-			style={style}
-			{...(markerStart && { markerStart })}
-			{...(markerEnd && { markerEnd })}
-			interactionWidth={interactionWidth ?? 20}
-		/>
+		<>
+			{(markerStart || markerEnd) && (
+				<defs>
+					{markerStart && (
+						<EdgeMarker
+							id={startMarkerId}
+							shape={markerStart}
+							color={markerColor}
+						/>
+					)}
+					{markerEnd && (
+						<EdgeMarker
+							id={endMarkerId}
+							shape={markerEnd}
+							color={markerColor}
+						/>
+					)}
+				</defs>
+			)}
+			<BaseEdge
+				id={id}
+				path={edgePath}
+				style={style}
+				{...(markerStart && { markerStart: `url('#${startMarkerId}')` })}
+				{...(markerEnd && { markerEnd: `url('#${endMarkerId}')` })}
+				interactionWidth={interactionWidth ?? 20}
+			/>
+		</>
 	);
 
 	return (
