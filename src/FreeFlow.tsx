@@ -47,6 +47,7 @@ const InnerFlow = ({
 	nodes,
 	fitView,
 	fitViewOptions,
+	children,
 	...props
 }: FreeFlowProps) => {
 	const nodesWithHandles = useMemo(
@@ -91,8 +92,14 @@ const InnerFlow = ({
 			{...props}
 		>
 			<EdgeMarkerDefinitions markers={markers} />
-			<Background />
-			<Controls />
+			{children === undefined ? (
+				<>
+					<Background />
+					<Controls />
+				</>
+			) : (
+				children
+			)}
 		</ReactFlow>
 	);
 };
