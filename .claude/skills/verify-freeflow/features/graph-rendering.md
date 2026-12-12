@@ -1,6 +1,6 @@
 # Graph rendering
 
-A user who passes nodes and edges to `<FreeFlow>` sees them laid out by ELK and fitted to the view. Nodes sit at distinct, non-overlapping positions, every edge is drawn, round and rectangular nodes keep their shapes, several self loops on one node are drawn apart, and markers (built-in or from `defineMarkers`) sit on the edge ends they were given.
+A user who passes nodes and edges to `<FreeFlow>` sees them laid out by ELK and fitted to the view. Nodes sit at distinct, non-overlapping positions, every edge is drawn, round and rectangular nodes keep their shapes, several self loops on one node are drawn apart, and markers (built-in `EDGE_MARKERS` or custom shapes) sit on the edge ends they were given, in the edge's color.
 
 ## Sub-features
 
@@ -9,8 +9,7 @@ A user who passes nodes and edges to `<FreeFlow>` sees them laid out by ELK and 
 - `render-fit-view` fits the laid-out graph to the viewport when `fitView` is set.
 - `render-shapes` renders `round` (circle) and `rectangle` nodes with their own shapes.
 - `render-self-loops` draws several self loops on one node as distinct loops.
-- `render-markers` puts `EDGE_MARKERS` circle, diamond and bar on the right edge ends.
-- `render-custom-marker` ends an edge with a marker from `defineMarkers`, drawn in the edge color.
+- `render-markers` gives every marker end its own `<marker>`, drawn in its edge's stroke color: `EDGE_MARKERS` arrow, arrowClosed, circle, diamond and bar, and a custom shape.
 - `render-scale` handles the 180-node generated graph.
 
 ## How to get to it (user POV)
@@ -23,12 +22,11 @@ Preconditions:
 
 - Baseline preconditions from the README hold.
 
-- **Each story lays out.** Run `sb.mjs run graph-rendering`. Node and edge counts are layout--down 8/9, nodes--shapes 4/4, edges--labels 4/3, edges--markers 7/6, edges--styles 5/4, edges--self-loops 2/5, edges--clickable 6/5 and scale--large-graph 180/237. No two node boxes intersect, and every `path.react-flow__edge-path` is longer than 1px.
+- **Each story lays out.** Run `sb.mjs run graph-rendering`. Node and edge counts are layout--down 8/9, nodes--shapes 4/4, edges--labels 4/3, edges--markers 8/7, edges--styles 5/4, edges--self-loops 2/5, edges--clickable 6/5 and scale--large-graph 180/237. No two node boxes intersect, and every `path.react-flow__edge-path` is longer than 1px.
 - **Fit view.** In edges--clickable every node box lies inside the 1280×860 viewport, and the graph spans more than half its width.
 - **Shapes.** nodes--shapes shows 2 `.node-round` (client, cache) and 2 `.node-rectangle` (api, db).
 - **Self loops.** In edges--self-loops, `group "Edge from queue to queue"` matches 3 edges with 3 distinct path `d` values.
-- **Built-in markers.** In edges--markers, `source` to `circle` and `source` to `diamond` have `marker-end="url('#freeflow-marker-circle')"` and `url('#freeflow-marker-diamond')`, and `source` to `bar` has `marker-start="url('#freeflow-marker-bar')"`.
-- **Custom marker.** `source` to `custom` has `marker-end="url('#freeflow-custom-marker-openArrow')"`. That `<marker>` is defined once, and its path is stroked `rgb(177, 177, 183)`.
+- **Markers.** In edges--markers, the `marker-end` of `arrow`, `arrowClosed`, `circle`, `diamond` and `custom`, the `marker-start` of `bar`, and both ends of `red` each point to their own `<marker>`. All have computed color `rgb(177, 177, 183)`, except both ends of `red`, which are `rgb(225, 29, 72)`. The `custom` and `red` end markers draw the same shape.
 - **Proof.** Screenshots `01.png` onward, plus `result.json`, in the run's `graph-rendering/` folder.
 
 ## Gotchas

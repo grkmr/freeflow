@@ -1,6 +1,6 @@
 import { Background, Controls } from "@xyflow/react";
 import type { ComponentProps } from "react";
-import { type EdgeType, FreeFlow, MarkerType } from "../src";
+import { EDGE_MARKERS, type EdgeType, FreeFlow } from "../src";
 import { NODE_TYPES, type RectangleNode, type RoundNode } from "./nodes";
 
 export type StoryEdge = EdgeType & { description?: string };
@@ -31,7 +31,7 @@ export const graph = (
 		id: `${source}-${target}-${index}`,
 		source,
 		target,
-		markerEnd: { type: MarkerType.ArrowClosed },
+		markerEnd: EDGE_MARKERS.arrowClosed,
 		...edge,
 	}));
 	return { nodes, edges };

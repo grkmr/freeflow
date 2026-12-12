@@ -9,7 +9,6 @@ import styles from "./FreeFlow.module.css";
 import "@xyflow/react/dist/style.css";
 import { type ComponentProps, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
-import { EdgeMarkerDefinitions, type Markers } from "./edges/markers";
 import { useLayout } from "./hooks/useLayout";
 import { DEFAULT_LAYOUT_OPTIONS } from "./hooks/useLayout/config";
 import type { EdgeType, FreeFlowNode } from "./types/FreeFlow";
@@ -17,7 +16,6 @@ import type { EdgeType, FreeFlowNode } from "./types/FreeFlow";
 type FreeFlowProps = {
 	edges: EdgeType[];
 	layoutOptions?: Record<string, string> | undefined;
-	markers?: Markers | undefined;
 	nodes: FreeFlowNode[];
 } & Omit<
 	ComponentProps<typeof ReactFlow>,
@@ -41,7 +39,6 @@ const HANDLES: NodeHandle[] = [
 const InnerFlow = ({
 	edges,
 	layoutOptions = DEFAULT_LAYOUT_OPTIONS,
-	markers,
 	nodes,
 	fitView,
 	fitViewOptions,
@@ -56,13 +53,23 @@ const InnerFlow = ({
 	const layoutEdges: LayoutEdgeType[] = useMemo(
 		() =>
 			edges.map((original) => {
-				const { startLabel, endLabel, onClick, clickIcon, ...edge } = original;
+				const {
+					startLabel,
+					endLabel,
+					onClick,
+					clickIcon,
+					markerStart,
+					markerEnd,
+					...edge
+				} = original;
 				return {
 					...edge,
 					type: "layout",
 					data: {
 						startLabel,
 						endLabel,
+						markerStart,
+						markerEnd,
 						onClick: onClick && ((event) => onClick(original, event)),
 						clickIcon,
 					},
@@ -89,7 +96,6 @@ const InnerFlow = ({
 			defaultEdges={layoutEdges}
 			{...props}
 		>
-			<EdgeMarkerDefinitions markers={markers} />
 			{children}
 		</ReactFlow>
 	);
