@@ -7,4 +7,5 @@ export type {
 	FreeFlowNode,
 	NodeShape,
 	RectangleNode,
+	ShapeNode,
 } from "./types/FreeFlow";

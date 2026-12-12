@@ -22,20 +22,31 @@ export type EdgeType = {
 	clickIcon?: ReactNode;
 };
 
-export type NodeShape = "rectangle" | "circle";
+export type NodeShape =
+	| "rectangle"
+	| "circle"
+	| "diamond"
+	| "triangle"
+	| "hexagon";
 
 type NodeData = Record<string, unknown>;
 
 type NodeLayout = { layoutOptions?: Record<string, string> | undefined };
 
+export type ShapeNode<
+	Shape extends NodeShape = NodeShape,
+	Data extends NodeData = NodeData,
+	Type extends string | undefined = string | undefined,
+> = Node<Data & { shape: Shape }, Type> & NodeLayout;
+
 export type RectangleNode<
 	Data extends NodeData = NodeData,
 	Type extends string | undefined = string | undefined,
-> = Node<Data & { shape: "rectangle" }, Type> & NodeLayout;
+> = ShapeNode<"rectangle", Data, Type>;
 
 export type CircleNode<
 	Data extends NodeData = NodeData,
 	Type extends string | undefined = string | undefined,
-> = Node<Data & { shape: "circle" }, Type> & NodeLayout;
+> = ShapeNode<"circle", Data, Type>;
 
-export type FreeFlowNode = RectangleNode | CircleNode;
+export type FreeFlowNode = ShapeNode;

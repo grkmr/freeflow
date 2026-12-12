@@ -22,6 +22,32 @@ export const Shapes = meta.story({
 	),
 });
 
+export const PolygonShapes = meta.story({
+	args: graph(
+		[
+			["a", "diamond"],
+			["b", "diamond"],
+			["c", "diamond"],
+			["diamond", "triangle"],
+			["diamond", "hexagon"],
+			["diamond", "x"],
+			["a", "triangle"],
+			["c", "hexagon"],
+			["triangle", "y"],
+			["triangle", "z"],
+			["hexagon", "y"],
+			["hexagon", "z"],
+		],
+		{
+			polygons: {
+				diamond: "diamond",
+				triangle: "triangle",
+				hexagon: "hexagon",
+			},
+		},
+	),
+});
+
 export const PerNodeLayoutOptions = meta.story({
 	args: graph(
 		[
