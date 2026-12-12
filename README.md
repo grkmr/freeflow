@@ -171,7 +171,7 @@ const layoutOptions = {
 />;
 ```
 
-A node's `layoutOptions` are Graphviz node attributes. `dot` makes room for the labels. The other layouts place them but leave no room, so they can overlap.
+A node's `layoutOptions` are Graphviz node attributes. `dot` makes room for the labels. The other layouts lengthen edges that carry labels, but they don't check labels against each other, so labels can still overlap.
 
 All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
 

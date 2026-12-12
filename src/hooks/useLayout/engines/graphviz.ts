@@ -1,12 +1,14 @@
 import type { Engine, Graphviz } from "@hpcc-js/wasm-graphviz";
 import type { Node } from "@xyflow/react";
-import type {
-	EdgeLabelKind,
-	EdgeRoute,
-	LayoutEdgeType,
-} from "../../../edges/edge";
+import type { EdgeRoute, LayoutEdgeType } from "../../../edges/edge";
 import { getLabels } from "../../../edges/labels";
-import { cubics, lines } from "../../../edges/paths";
+import {
+	cubics,
+	getLength,
+	getPointAlong,
+	lines,
+	toPolyline,
+} from "../../../edges/paths";
 import type { FreeFlowNode, Position } from "../../../types/FreeFlow";
 
 type GraphvizJson = {
@@ -16,21 +18,12 @@ type GraphvizJson = {
 		_gvid: number;
 		pos?: string;
 		lp?: string;
-		tail_lp?: string;
-		head_lp?: string;
 	}[];
 };
 
-const LABEL_ATTRIBUTES: Record<
-	EdgeLabelKind,
-	{ input: string; output: "lp" | "tail_lp" | "head_lp" }
-> = {
-	start: { input: "taillabel", output: "tail_lp" },
-	end: { input: "headlabel", output: "head_lp" },
-	center: { input: "label", output: "lp" },
-};
-
 const POINTS_PER_INCH = 72;
+const LABEL_GAP = 20;
+const END_LABEL_OFFSET = 12;
 
 let graphviz: Promise<Graphviz> | undefined;
 
@@ -78,23 +71,14 @@ export const graphvizLayout = async (
 		),
 		...laidOutEdges.map((edge) => {
 			const labels = getLabels(edge);
-			const sizes = new Map(labels.map(([kind, , size]) => [kind, size]));
+			const arrow = `${names.get(edge.source)} -> ${names.get(edge.target)}`;
+			if (labels.length === 0) return `${arrow};`;
+			const center = labels.find(([kind]) => kind === "center")?.[2];
 			const reserved = labels.reduce(
-				(sum, [, , size]) => sum + size[rankAxis],
-				0,
+				(sum, [, , size]) => sum + size[rankAxis] + LABEL_GAP,
+				LABEL_GAP,
 			);
-			if (labels.length > 0) {
-				sizes.set("center", {
-					width: 0,
-					height: 0,
-					...sizes.get("center"),
-					[rankAxis]: reserved,
-				});
-			}
-			const labelAttributes = [...sizes].map(
-				([kind, size]) => `${LABEL_ATTRIBUTES[kind].input}=${sizedLabel(size)}`,
-			);
-			return `${names.get(edge.source)} -> ${names.get(edge.target)} [${labelAttributes.join(", ")}];`;
+			return `${arrow} [${attributes({ len: 1 + reserved / POINTS_PER_INCH })}, label=${sizedLabel({ width: 0, height: 0, ...center, [rankAxis]: reserved })}];`;
 		}),
 		"}",
 	].join("\n");
@@ -116,7 +100,7 @@ export const graphvizLayout = async (
 	);
 
 	const routes = new Map<string, EdgeRoute>();
-	for (const { _gvid, pos, ...placed } of json.edges ?? []) {
+	for (const { _gvid, pos, lp } of json.edges ?? []) {
 		const edge = laidOutEdges[_gvid];
 		const [start, ...points] = (pos?.split(";")[0] ?? "")
 			.split(" ")
@@ -124,17 +108,23 @@ export const graphvizLayout = async (
 			.map(toPosition);
 		if (!edge || !start || points.length === 0) continue;
 
+		const path = { start, segments: cubics(points) ?? lines(points) };
+		const polyline = toPolyline(path);
+		const length = getLength(polyline);
 		const labels: NonNullable<EdgeRoute["labels"]> = {};
-		for (const [kind] of getLabels(edge)) {
-			const center = placed[LABEL_ATTRIBUTES[kind].output];
-			if (center) labels[kind] = toPosition(center);
+		for (const [kind, , size] of getLabels(edge)) {
+			if (kind === "center") {
+				if (lp) labels.center = toPosition(lp);
+				continue;
+			}
+			const offset = END_LABEL_OFFSET + size[rankAxis] / 2;
+			labels[kind] = getPointAlong(
+				polyline,
+				kind === "start" ? offset : length - offset,
+			).point;
 		}
 
-		routes.set(edge.id, {
-			start,
-			segments: cubics(points) ?? lines(points),
-			labels,
-		});
+		routes.set(edge.id, { ...path, labels });
 	}
 
 	return {
