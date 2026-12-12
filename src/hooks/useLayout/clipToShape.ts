@@ -59,15 +59,18 @@ export const clipEdgesToShapes = (
 
 	return edges.map((edge) => {
 		const route = edge.data?.route;
-		if (!route) return edge;
+		const first = route?.segments[0];
+		const last = route?.segments.at(-1);
+		if (!route || !first || !last) return edge;
 
-		const { startPoint, endPoint, bendPoints } = route;
 		const source = ellipses.get(edge.source);
 		const target = ellipses.get(edge.target);
 		if (!source && !target) return edge;
 
-		const afterStart = bendPoints[0] ?? endPoint;
-		const beforeEnd = bendPoints.at(-1) ?? startPoint;
+		const { start, segments } = route;
+		const afterStart = first.type === "cubic" ? first.control1 : first.to;
+		const beforeEnd =
+			last.type === "cubic" ? last.control2 : (segments.at(-2)?.to ?? start);
 
 		return {
 			...edge,
@@ -75,23 +78,26 @@ export const clipEdgesToShapes = (
 				...edge.data,
 				route: {
 					...route,
-					startPoint: source
+					start: source
 						? clipToEllipse(
-								startPoint,
-								{
-									x: startPoint.x - afterStart.x,
-									y: startPoint.y - afterStart.y,
-								},
+								start,
+								{ x: start.x - afterStart.x, y: start.y - afterStart.y },
 								source,
 							)
-						: startPoint,
-					endPoint: target
-						? clipToEllipse(
-								endPoint,
-								{ x: endPoint.x - beforeEnd.x, y: endPoint.y - beforeEnd.y },
-								target,
-							)
-						: endPoint,
+						: start,
+					segments: target
+						? [
+								...segments.slice(0, -1),
+								{
+									...last,
+									to: clipToEllipse(
+										last.to,
+										{ x: last.to.x - beforeEnd.x, y: last.to.y - beforeEnd.y },
+										target,
+									),
+								},
+							]
+						: segments,
 				},
 			},
 		};
