@@ -99,7 +99,7 @@ Self-loops (`source === target`) are supported, also several on one node.
 
 ### Custom markers
 
-A marker is a shape: a `size` in pixels and SVG `children` drawn in a 10×10 box pointing right, with the tip at `x = 10`. Use `currentColor` for the parts that take the edge's color. Each edge draws its own markers in its `style.stroke`, or React Flow's default edge color without one. A marker flips automatically when used as `markerStart`.
+A marker is a shape: a `size` in pixels and SVG `children` drawn in a 10×10 box pointing right, with the tip at `x = 10`. Use `currentColor` for the parts that take the edge's color. Each edge draws its own markers in its `style.stroke`, or React Flow's default edge color without one. A shape's optional `color` overrides that, for example `{ ...EDGE_MARKERS.diamond, color: "#2563eb" }`. A marker flips automatically when used as `markerStart`.
 
 ```tsx
 import type { MarkerShape } from "@grkmr/freeflow";

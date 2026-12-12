@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 export type MarkerShape = {
 	size: number;
 	children: ReactNode;
+	color?: string | undefined;
 };
 
 export const EDGE_MARKERS = {
@@ -39,7 +40,7 @@ export const EDGE_MARKERS = {
 
 export const EdgeMarker = ({
 	id,
-	shape: { size, children },
+	shape: { size, children, color: shapeColor },
 	color,
 }: {
 	id: string;
@@ -55,7 +56,7 @@ export const EdgeMarker = ({
 		markerHeight={size}
 		orient="auto-start-reverse"
 		markerUnits="userSpaceOnUse"
-		style={{ color }}
+		style={{ color: shapeColor ?? color }}
 	>
 		{children}
 	</marker>

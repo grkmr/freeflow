@@ -4,7 +4,7 @@ const STORIES = {
 	"layout--down": { nodes: 8, edges: 9 },
 	"nodes--shapes": { nodes: 4, edges: 4 },
 	"edges--labels": { nodes: 4, edges: 3 },
-	"edges--markers": { nodes: 8, edges: 7 },
+	"edges--markers": { nodes: 9, edges: 8 },
 	"edges--styles": { nodes: 5, edges: 4 },
 	"edges--self-loops": { nodes: 2, edges: 5 },
 	"edges--clickable": { nodes: 6, edges: 5 },
@@ -133,6 +133,7 @@ export default async ({ page, port, step, expect }) => {
 				["custom", "marker-end", grey],
 				["red", "marker-start", red],
 				["red", "marker-end", red],
+				["blue", "marker-end", "rgb(37, 99, 235)"],
 			];
 			const seen = [];
 			for (const [target, attr, color] of want) {
@@ -155,7 +156,7 @@ export default async ({ page, port, step, expect }) => {
 				shapeOf("circle", "marker-end") !== shapeOf("diamond", "marker-end"),
 				"circle and diamond draw the same shape",
 			);
-			return `${seen.length} marker ends, each with its own <marker>; grey ones ${grey}, both ends of the red edge ${red}`;
+			return `${seen.length} marker ends, each with its own <marker>; grey ones ${grey}, both ends of the red edge ${red}, the blue marker on a red edge rgb(37, 99, 235)`;
 		},
 	);
 };

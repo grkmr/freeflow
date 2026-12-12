@@ -65,6 +65,15 @@ export const Markers = meta.story({
 					markerEnd: HOLLOW_DIAMOND,
 				},
 			],
+			[
+				"source",
+				"blue",
+				{
+					label: "blue marker",
+					style: { stroke: "#e11d48" },
+					markerEnd: { ...EDGE_MARKERS.diamond, color: "#2563eb" },
+				},
+			],
 		]),
 	},
 });
