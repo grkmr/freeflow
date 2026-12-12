@@ -23,7 +23,7 @@ Preconditions:
 
 - Baseline preconditions from the README hold.
 
-- **Each story lays out.** Run `sb.mjs run graph-rendering`. Node and edge counts are layout--down 8/9, nodes--shapes 4/4, edges--labels 4/3, edges--markers 7/6, edges--styles 5/4, edges--self-loops 2/5, edges--clickable 6/5 and scale--large-graph 180/237. No two node boxes intersect, and every `path.react-flow__edge-path` is longer than 1px.
+- **Each story lays out.** Run `sb.mjs run graph-rendering`. Node and edge counts are layout--down 8/9, nodes--shapes 4/4, edges--labels 4/3, edges--markers 7/6, edges--styles 6/5, edges--self-loops 2/5, edges--clickable 6/5 and scale--large-graph 180/237. No two node boxes intersect, and every `path.react-flow__edge-path` is longer than 1px.
 - **Fit view.** In edges--clickable every node box lies inside the 1280×860 viewport, and the graph spans more than half its width.
 - **Shapes.** nodes--shapes shows 2 `.node-round` (client, cache) and 2 `.node-rectangle` (api, db).
 - **Self loops.** In edges--self-loops, `group "Edge from queue to queue"` matches 3 edges with 3 distinct path `d` values.

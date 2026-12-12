@@ -20,8 +20,18 @@
 	cursor: pointer;
 }
 
+.filled {
+	background: var(--freeflow-label-fill);
+	color: #ffffff;
+}
+
+.filled .icon {
+	color: inherit;
+}
+
 .clickable:hover {
 	background: #eef0f6;
+	color: var(--xy-edge-label-color, #1c1c21);
 }
 
 .clickable:focus-visible {
