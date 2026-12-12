@@ -1,6 +1,4 @@
 import {
-	Background,
-	Controls,
 	type EdgeTypes,
 	type NodeHandle,
 	Position,
@@ -92,14 +90,7 @@ const InnerFlow = ({
 			{...props}
 		>
 			<EdgeMarkerDefinitions markers={markers} />
-			{children === undefined ? (
-				<>
-					<Background />
-					<Controls />
-				</>
-			) : (
-				children
-			)}
+			{children}
 		</ReactFlow>
 	);
 };

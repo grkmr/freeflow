@@ -31,7 +31,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Layout](./layout.md) covers algorithms, direction, edge routing, live option changes and per-node layout options.
 - [Edge popover](./edge-popover.md) covers opening an edge's description from its label, line or the keyboard, closing it, and click icons.
 - [Edge labels](./edge-labels.md) covers center, start and end labels, their placement clear of nodes, and their accessible names.
-- [Canvas](./canvas.md) covers the default background and controls, and replacing them with children.
+- [Canvas](./canvas.md) covers the empty default canvas and adding controls as children.
 
 ## Not yet mapped
 

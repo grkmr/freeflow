@@ -1,10 +1,10 @@
 import { ControlButton, Controls } from "@xyflow/react";
 import preview from "../.storybook/preview";
-import { Flow, graph } from "./flow";
+import { BareFlow, graph } from "./flow";
 
 const meta = preview.meta({
 	title: "Canvas",
-	component: Flow,
+	component: BareFlow,
 	argTypes: {
 		nodes: { table: { disable: true } },
 		edges: { table: { disable: true } },
@@ -30,6 +30,4 @@ export const CustomControls = meta.story({
 	},
 });
 
-export const Bare = meta.story({
-	args: { ...pipeline, children: null },
-});
+export const Default = meta.story({ args: pipeline });

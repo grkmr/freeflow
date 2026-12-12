@@ -147,12 +147,13 @@ All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
 
 ## Canvas
 
-Without children, FreeFlow renders React Flow's `<Background />` and `<Controls />`. Children replace both, so you can add your own buttons or leave them out:
+FreeFlow renders no background and no controls. Add React Flow's components as children, with your own buttons if you like:
 
 ```tsx
-import { ControlButton, Controls } from "@xyflow/react";
+import { Background, ControlButton, Controls } from "@xyflow/react";
 
 <FreeFlow nodes={nodes} edges={edges}>
+	<Background />
 	<Controls showInteractive={false}>
 		<ControlButton onClick={download} title="Download">
 			<DownloadIcon />
@@ -160,8 +161,6 @@ import { ControlButton, Controls } from "@xyflow/react";
 	</Controls>
 </FreeFlow>;
 ```
-
-Pass `null` as children for a canvas with neither.
 
 ## Development
 
