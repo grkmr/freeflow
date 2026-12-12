@@ -13,21 +13,17 @@ import type { Position } from "../types/FreeFlow";
 import styles from "./edge.module.css";
 import { measureLabel } from "./labels";
 import {
-	EDGE_PATH_BUILDERS,
-	type EdgeRouting,
+	type EdgePath,
 	getDistanceAlong,
 	getLength,
 	getPointAlong,
 	toPolyline,
+	toSvgPath,
 } from "./paths";
 
 export type EdgeLabelKind = "start" | "end" | "center";
 
-export type EdgeRoute = {
-	startPoint: Position;
-	endPoint: Position;
-	bendPoints: Position[];
-	routing: EdgeRouting;
+export type EdgeRoute = EdgePath & {
 	labels?: Partial<Record<EdgeLabelKind, Position>>;
 };
 
@@ -67,13 +63,15 @@ const getSelfLoopRoute = (node: InternalNode, index: number): EdgeRoute => {
 	const size = 30 + index * 15;
 
 	return {
-		startPoint: { x: right, y: centerY - gap },
-		bendPoints: [
-			{ x: right + size, y: centerY - gap - size },
-			{ x: right + size, y: centerY + gap + size },
+		start: { x: right, y: centerY - gap },
+		segments: [
+			{
+				type: "cubic",
+				control1: { x: right + size, y: centerY - gap - size },
+				control2: { x: right + size, y: centerY + gap + size },
+				to: { x: right, y: centerY + gap },
+			},
 		],
-		endPoint: { x: right, y: centerY + gap },
-		routing: "SPLINES",
 	};
 };
 
@@ -100,13 +98,21 @@ const getHandleRoute = ({
 	const into = HANDLE_DIRECTIONS[targetPosition];
 
 	return {
-		startPoint: { x: sourceX, y: sourceY },
-		bendPoints: [
-			{ x: sourceX + out.x * curvature, y: sourceY + out.y * curvature },
-			{ x: targetX + into.x * curvature, y: targetY + into.y * curvature },
+		start: { x: sourceX, y: sourceY },
+		segments: [
+			{
+				type: "cubic",
+				control1: {
+					x: sourceX + out.x * curvature,
+					y: sourceY + out.y * curvature,
+				},
+				control2: {
+					x: targetX + into.x * curvature,
+					y: targetY + into.y * curvature,
+				},
+				to: { x: targetX, y: targetY },
+			},
 		],
-		endPoint: { x: targetX, y: targetY },
-		routing: "SPLINES",
 	};
 };
 
@@ -178,8 +184,7 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 			? getSelfLoopRoute(sourceNode, Math.max(0, loopIndex))
 			: getHandleRoute(props));
 
-	const points = [route.startPoint, ...route.bendPoints, route.endPoint];
-	const edgePath = EDGE_PATH_BUILDERS[route.routing](points);
+	const edgePath = toSvgPath(route);
 
 	const { label } = props;
 	const { startLabel, endLabel, onClick } = data ?? {};
@@ -187,7 +192,7 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 	const hasCenter = label != null || icon != null;
 	const hasLabels = hasCenter || startLabel != null || endLabel != null;
 
-	const polyline = hasLabels ? toPolyline(points, route.routing) : [];
+	const polyline = hasLabels ? toPolyline(route) : [];
 	const length = getLength(polyline);
 	const minEndDistance = Math.min(MIN_END_LABEL_DISTANCE, length / 3);
 	const labelAt = (

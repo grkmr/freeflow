@@ -1,64 +1,61 @@
 import type { Position } from "../types/FreeFlow";
 
-export type EdgeRouting = "ORTHOGONAL" | "POLYLINE" | "SPLINES";
+export type PathSegment =
+	| { type: "line"; to: Position }
+	| { type: "cubic"; control1: Position; control2: Position; to: Position };
 
-type PathBuilder = (points: Position[]) => string;
+export type EdgePath = { start: Position; segments: PathSegment[] };
 
-const polyline: PathBuilder = (points) =>
-	points
-		.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
-		.join(" ");
+export const lines = (points: Position[]): PathSegment[] =>
+	points.map((to) => ({ type: "line", to }));
 
-const splines: PathBuilder = (points) => {
-	const [start, ...rest] = points;
-	if (!start || rest.length % 3 !== 0) return polyline(points);
-
-	let path = `M ${start.x} ${start.y}`;
-	for (let i = 0; i < rest.length; i += 3) {
-		const [control1, control2, end] = rest.slice(i, i + 3) as [
+export const cubics = (points: Position[]): PathSegment[] | undefined => {
+	if (points.length % 3 !== 0) return undefined;
+	const segments: PathSegment[] = [];
+	for (let i = 0; i < points.length; i += 3) {
+		const [control1, control2, to] = points.slice(i, i + 3) as [
 			Position,
 			Position,
 			Position,
 		];
-		path += ` C ${control1.x} ${control1.y} ${control2.x} ${control2.y} ${end.x} ${end.y}`;
+		segments.push({ type: "cubic", control1, control2, to });
 	}
-	return path;
+	return segments;
 };
 
-export const EDGE_PATH_BUILDERS = {
-	ORTHOGONAL: polyline,
-	POLYLINE: polyline,
-	SPLINES: splines,
-} as const satisfies Record<EdgeRouting, PathBuilder>;
+const toCommand = (segment: PathSegment) =>
+	segment.type === "line"
+		? `L ${segment.to.x} ${segment.to.y}`
+		: `C ${segment.control1.x} ${segment.control1.y} ${segment.control2.x} ${segment.control2.y} ${segment.to.x} ${segment.to.y}`;
 
-export const isEdgeRouting = (value: unknown): value is EdgeRouting =>
-	typeof value === "string" && value in EDGE_PATH_BUILDERS;
+export const toSvgPath = ({ start, segments }: EdgePath) =>
+	[`M ${start.x} ${start.y}`, ...segments.map(toCommand)].join(" ");
 
 export const toPolyline = (
-	points: Position[],
-	routing: EdgeRouting,
+	{ start, segments }: EdgePath,
 	samplesPerCurve = 16,
 ): Position[] => {
-	const [start, ...rest] = points;
-	if (routing !== "SPLINES" || !start || rest.length % 3 !== 0) return points;
-
 	const polylinePoints = [start];
 	let from = start;
-	for (let i = 0; i < rest.length; i += 3) {
-		const [c1, c2, to] = rest.slice(i, i + 3) as [Position, Position, Position];
-		for (let step = 1; step <= samplesPerCurve; step++) {
-			const t = step / samplesPerCurve;
-			const u = 1 - t;
-			const a = u * u * u;
-			const b = 3 * u * u * t;
-			const c = 3 * u * t * t;
-			const d = t * t * t;
-			polylinePoints.push({
-				x: a * from.x + b * c1.x + c * c2.x + d * to.x,
-				y: a * from.y + b * c1.y + c * c2.y + d * to.y,
-			});
+	for (const segment of segments) {
+		if (segment.type === "line") {
+			polylinePoints.push(segment.to);
+		} else {
+			const { control1: c1, control2: c2, to } = segment;
+			for (let step = 1; step <= samplesPerCurve; step++) {
+				const t = step / samplesPerCurve;
+				const u = 1 - t;
+				const a = u * u * u;
+				const b = 3 * u * u * t;
+				const c = 3 * u * t * t;
+				const d = t * t * t;
+				polylinePoints.push({
+					x: a * from.x + b * c1.x + c * c2.x + d * to.x,
+					y: a * from.y + b * c1.y + c * c2.y + d * to.y,
+				});
+			}
 		}
-		from = to;
+		from = segment.to;
 	}
 	return polylinePoints;
 };

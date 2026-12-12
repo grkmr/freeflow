@@ -8,7 +8,7 @@ import {
 	type LayoutEdgeType,
 } from "../../../edges/edge";
 import { measureCenterLabel, measureLabel } from "../../../edges/labels";
-import { isEdgeRouting } from "../../../edges/paths";
+import { cubics, lines } from "../../../edges/paths";
 import type { FreeFlowNode } from "../../../types/FreeFlow";
 
 const elk = new ELK();
@@ -87,8 +87,7 @@ export const elkLayout = async (
 	};
 	const layoutResult = await elk.layout(graph);
 
-	const edgeRouting = layoutOptions["elk.edgeRouting"];
-	const routing = isEdgeRouting(edgeRouting) ? edgeRouting : "ORTHOGONAL";
+	const isSplines = layoutOptions["elk.edgeRouting"] === "SPLINES";
 
 	const positions = new Map(
 		layoutResult.children?.map(({ id, x, y }) => [
@@ -128,24 +127,22 @@ export const elkLayout = async (
 
 		edges: edges.map<LayoutEdgeType>((edge) => {
 			const section = sections.get(edge.id);
-
 			const { route: _previousRoute, ...data } = edge.data ?? {};
+			if (!section) return { ...edge, type: "layout", data };
+
+			const points = [...(section.bendPoints ?? []), section.endPoint];
 
 			return {
 				...edge,
 				type: "layout",
-				data: section
-					? {
-							...data,
-							route: {
-								startPoint: section.startPoint,
-								endPoint: section.endPoint,
-								bendPoints: section.bendPoints ?? [],
-								routing,
-								labels: labelPositions.get(edge.id) ?? {},
-							},
-						}
-					: data,
+				data: {
+					...data,
+					route: {
+						start: section.startPoint,
+						segments: (isSplines ? cubics(points) : undefined) ?? lines(points),
+						labels: labelPositions.get(edge.id) ?? {},
+					},
+				},
 			};
 		}),
 	};
