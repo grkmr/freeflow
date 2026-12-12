@@ -8,13 +8,17 @@ import { useEffect, useEffectEvent } from "react";
 import type { LayoutEdgeType } from "../../edges/edge";
 import { clipEdgesToShapes } from "./clipToShape";
 import { elkLayout } from "./engines/elk";
+import { graphvizLayout } from "./engines/graphviz";
 
 const LAYOUT_ENGINE_MAP = {
 	elk: elkLayout,
+	graphviz: graphvizLayout,
 };
 
+export type LayoutEngine = keyof typeof LAYOUT_ENGINE_MAP;
+
 type UseLayoutProps = {
-	engine: keyof typeof LAYOUT_ENGINE_MAP;
+	engine: LayoutEngine;
 	nodes: Node[];
 	edges: LayoutEdgeType[];
 	layoutOptions?: Record<string, string> | undefined;

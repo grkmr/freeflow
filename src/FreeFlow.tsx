@@ -9,12 +9,13 @@ import styles from "./FreeFlow.module.css";
 import "@xyflow/react/dist/style.css";
 import { type ComponentProps, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
-import { useLayout } from "./hooks/useLayout";
+import { type LayoutEngine, useLayout } from "./hooks/useLayout";
 import { DEFAULT_LAYOUT_OPTIONS } from "./hooks/useLayout/config";
 import type { EdgeType, FreeFlowNode } from "./types/FreeFlow";
 
 type FreeFlowProps = {
 	edges: EdgeType[];
+	layoutEngine?: LayoutEngine | undefined;
 	layoutOptions?: Record<string, string> | undefined;
 	nodes: FreeFlowNode[];
 } & Omit<
@@ -38,7 +39,8 @@ const HANDLES: NodeHandle[] = [
 
 const InnerFlow = ({
 	edges,
-	layoutOptions = DEFAULT_LAYOUT_OPTIONS,
+	layoutEngine = "elk",
+	layoutOptions = DEFAULT_LAYOUT_OPTIONS[layoutEngine],
 	nodes,
 	fitView,
 	fitViewOptions,
@@ -79,7 +81,7 @@ const InnerFlow = ({
 	);
 
 	useLayout({
-		engine: "elk",
+		engine: layoutEngine,
 		nodes: nodesWithHandles,
 		edges: layoutEdges,
 		layoutOptions,
