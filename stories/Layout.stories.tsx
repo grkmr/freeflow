@@ -36,7 +36,7 @@ const LayoutFlow = ({ algorithm, direction, edgeRouting }: LayoutArgs) => {
 };
 
 const meta = preview.meta({
-	title: "Layout",
+	title: "Layout/ELK",
 	component: LayoutFlow,
 	argTypes: {
 		algorithm: { control: "select", options: ["layered", "force", "mrtree"] },

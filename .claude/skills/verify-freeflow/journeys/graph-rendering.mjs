@@ -1,7 +1,7 @@
 import { overlaps, storyUrl, waitForLayout } from "../scripts/lib.mjs";
 
 const STORIES = {
-	"layout--down": { nodes: 8, edges: 9 },
+	"layout-elk--down": { nodes: 8, edges: 9 },
 	"nodes--shapes": { nodes: 4, edges: 4 },
 	"nodes--polygon-shapes": { nodes: 9, edges: 12 },
 	"edges--labels": { nodes: 4, edges: 3 },

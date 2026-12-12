@@ -27,9 +27,9 @@ export default async ({ page, port, step, expect }) => {
 	};
 
 	await step(
-		"layout--down: layered top to bottom with curved edges",
+		"layout-elk--down: layered top to bottom with curved edges",
 		async () => {
-			await open("layout--down");
+			await open("layout-elk--down");
 			const [fetch, parse] = [
 				await box(page, "fetch"),
 				await box(page, "parse"),
@@ -41,17 +41,17 @@ export default async ({ page, port, step, expect }) => {
 		},
 	);
 
-	await step("layout--right: layered left to right", async () => {
-		await open("layout--right");
+	await step("layout-elk--right: layered left to right", async () => {
+		await open("layout-elk--right");
 		const [fetch, parse] = [await box(page, "fetch"), await box(page, "parse")];
 		expect(parse.x > fetch.x + fetch.w, "parse is not right of fetch");
 		return "parse right of fetch";
 	});
 
 	await step(
-		"layout--orthogonal: every edge segment is horizontal or vertical",
+		"layout-elk--orthogonal: every edge segment is horizontal or vertical",
 		async () => {
-			await open("layout--orthogonal");
+			await open("layout-elk--orthogonal");
 			const paths = await allPaths(page);
 			const curved = paths.filter((d) => /[CQ]/.test(d)).length;
 			expect(curved === 0, `${curved} edges have curves`);
@@ -64,9 +64,9 @@ export default async ({ page, port, step, expect }) => {
 	);
 
 	await step(
-		"layout--polyline: straight segments, some of them diagonal",
+		"layout-elk--polyline: straight segments, some of them diagonal",
 		async () => {
-			await open("layout--polyline");
+			await open("layout-elk--polyline");
 			const paths = await allPaths(page);
 			const curved = paths.filter((d) => /[CQ]/.test(d)).length;
 			expect(curved === 0, `${curved} edges have curves`);
@@ -81,7 +81,7 @@ export default async ({ page, port, step, expect }) => {
 		},
 	);
 
-	for (const id of ["layout--force", "layout--tree"]) {
+	for (const id of ["layout-elk--force", "layout-elk--tree"]) {
 		await step(`${id}: lays out all nodes without overlaps`, async () => {
 			const boxes = await open(id);
 			expect(boxes.length === 8, `${boxes.length} nodes`);
@@ -93,7 +93,7 @@ export default async ({ page, port, step, expect }) => {
 		"Controls panel: switching direction to RIGHT re-lays out live",
 		async () => {
 			const frame = page.frameLocator("#storybook-preview-iframe");
-			await page.goto(managerUrl(port, "layout--down"));
+			await page.goto(managerUrl(port, "layout-elk--down"));
 			await waitForLayout(frame, { timeout: 60000 });
 			await page.locator("#control-direction").selectOption("RIGHT");
 			const deadline = Date.now() + 20000;
