@@ -2,6 +2,8 @@ import {
 	Background,
 	Controls,
 	type EdgeTypes,
+	type NodeHandle,
+	Position,
 	ReactFlow,
 	ReactFlowProvider,
 } from "@xyflow/react";
@@ -33,6 +35,11 @@ const EDGE_TYPES = {
 	layout: LayoutEdge,
 } as const satisfies EdgeTypes;
 
+const HANDLES: NodeHandle[] = [
+	{ type: "target", position: Position.Top, x: 0, y: 0 },
+	{ type: "source", position: Position.Bottom, x: 0, y: 0 },
+];
+
 const InnerFlow = ({
 	edges,
 	layoutOptions = DEFAULT_LAYOUT_OPTIONS,
@@ -42,6 +49,11 @@ const InnerFlow = ({
 	fitViewOptions,
 	...props
 }: FreeFlowProps) => {
+	const nodesWithHandles = useMemo(
+		() => nodes.map((node) => ({ ...node, handles: HANDLES })),
+		[nodes],
+	);
+
 	const layoutEdges: LayoutEdgeType[] = useMemo(
 		() =>
 			edges.map((original) => {
@@ -62,7 +74,7 @@ const InnerFlow = ({
 
 	useLayout({
 		engine: "elk",
-		nodes,
+		nodes: nodesWithHandles,
 		edges: layoutEdges,
 		layoutOptions,
 		fitViewAfterLayout: fitView,
@@ -74,7 +86,7 @@ const InnerFlow = ({
 			className={styles["freeFlow"]}
 			nodesDraggable={false}
 			edgeTypes={EDGE_TYPES}
-			defaultNodes={nodes}
+			defaultNodes={nodesWithHandles}
 			defaultEdges={layoutEdges}
 			{...props}
 		>

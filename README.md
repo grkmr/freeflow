@@ -27,25 +27,17 @@ import {
 	type RectangleNode,
 } from "@grkmr/freeflow";
 import "@grkmr/freeflow/style.css";
-import { Handle, type NodeProps, Position } from "@xyflow/react";
+import type { NodeProps } from "@xyflow/react";
 
 type BoxNode = RectangleNode<{ label: string }, "box">;
 type DotNode = CircleNode<{ label: string }, "dot">;
 
 const Box = ({ data }: NodeProps<BoxNode>) => (
-	<div className="box">
-		{data.label}
-		<Handle type="target" position={Position.Top} />
-		<Handle type="source" position={Position.Bottom} />
-	</div>
+	<div className="box">{data.label}</div>
 );
 
 const Dot = ({ data }: NodeProps<DotNode>) => (
-	<div className="dot">
-		{data.label}
-		<Handle type="target" position={Position.Top} />
-		<Handle type="source" position={Position.Bottom} />
-	</div>
+	<div className="dot">{data.label}</div>
 );
 
 const nodeTypes = { box: Box, dot: Dot };
@@ -88,7 +80,7 @@ Positions are set by the layout, so `{ x: 0, y: 0 }` is fine. Define `nodeTypes`
 
 Every node extends `RectangleNode` or `CircleNode` and says its shape in `data.shape` (`"rectangle"` or `"circle"`). Edges into circle nodes end on the circle instead of the bounding box.
 
-Your node components need a target and a source `Handle`, otherwise React Flow doesn't draw their edges. FreeFlow hides the handles.
+Your node components don't need a `Handle`. React Flow draws no edges for a node without handles, so FreeFlow sets a target and a source handle in each node's `handles` field. It renders no handle elements.
 
 ## Edges
 
