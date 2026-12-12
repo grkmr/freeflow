@@ -78,7 +78,17 @@ Positions are set by the layout, so `{ x: 0, y: 0 }` is fine. Define `nodeTypes`
 
 ## Nodes
 
-Every node extends `RectangleNode` or `CircleNode` and says its shape in `data.shape` (`"rectangle"` or `"circle"`). Edges into circle nodes end on the circle instead of the bounding box.
+Every node is a `ShapeNode` and says its shape in `data.shape`. `RectangleNode` and `CircleNode` are shorthands for the first two. Edges end on the shape's outline instead of the bounding box:
+
+| `shape`     | Outline, as a CSS `clip-path` on the node's box              |
+| ----------- | ------------------------------------------------------------ |
+| `rectangle` | The bounding box.                                            |
+| `circle`    | The ellipse inside the box, `border-radius: 50%`.            |
+| `diamond`   | `polygon(50% 0, 100% 50%, 50% 100%, 0 50%)`                  |
+| `triangle`  | `polygon(50% 0, 100% 100%, 0 100%)`                          |
+| `hexagon`   | `polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)` |
+
+Draw your node in that outline, for example with the `clip-path` above.
 
 Your node components don't need a `Handle`. React Flow draws no edges for a node without handles, so FreeFlow sets a target and a source handle in each node's `handles` field. It renders no handle elements.
 

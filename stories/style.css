@@ -25,6 +25,28 @@ body {
 	border-radius: 50%;
 }
 
+.node-polygon {
+	width: 120px;
+	height: 72px;
+	border: none;
+	background: #c7d2fe;
+}
+
+.node-diamond {
+	clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.node-triangle {
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	align-items: flex-end;
+	padding-bottom: 8px;
+	box-sizing: border-box;
+}
+
+.node-hexagon {
+	clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
 .edge-popover {
 	position: fixed;
 	inset: auto;
