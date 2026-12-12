@@ -80,7 +80,7 @@ Positions are set by the layout, so `{ x: 0, y: 0 }` is fine. Define `nodeTypes`
 
 Every node extends `RectangleNode` or `CircleNode` and says its shape in `data.shape` (`"rectangle"` or `"circle"`). Edges into circle nodes end on the circle instead of the bounding box.
 
-Your node components don't need a `Handle`. FreeFlow adds a hidden target and source handle to every component in `nodeTypes`, because React Flow draws no edges for a node without handles. Handles you declare yourself still work.
+Your node components don't need a `Handle`. React Flow draws no edges for a node without handles, so FreeFlow sets a target and a source handle in each node's `handles` field. It renders no handle elements.
 
 ## Edges
 

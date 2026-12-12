@@ -2,16 +2,14 @@ import {
 	Background,
 	Controls,
 	type EdgeTypes,
-	Handle,
-	type NodeProps,
-	type NodeTypes,
+	type NodeHandle,
 	Position,
 	ReactFlow,
 	ReactFlowProvider,
 } from "@xyflow/react";
 import styles from "./FreeFlow.module.css";
 import "@xyflow/react/dist/style.css";
-import { type ComponentProps, type ComponentType, useMemo } from "react";
+import { type ComponentProps, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
 import { EdgeMarkerDefinitions, type Markers } from "./edges/markers";
 import { useLayout } from "./hooks/useLayout";
@@ -37,37 +35,23 @@ const EDGE_TYPES = {
 	layout: LayoutEdge,
 } as const satisfies EdgeTypes;
 
-const withHandles = (NodeComponent: ComponentType<NodeProps>) => {
-	const NodeWithHandles = (props: NodeProps) => (
-		<>
-			<NodeComponent {...props} />
-			<Handle type="target" position={Position.Top} isConnectable={false} />
-			<Handle type="source" position={Position.Bottom} isConnectable={false} />
-		</>
-	);
-	return NodeWithHandles;
-};
+const HANDLES: NodeHandle[] = [
+	{ type: "target", position: Position.Top, x: 0, y: 0 },
+	{ type: "source", position: Position.Bottom, x: 0, y: 0 },
+];
 
 const InnerFlow = ({
 	edges,
 	layoutOptions = DEFAULT_LAYOUT_OPTIONS,
 	markers,
 	nodes,
-	nodeTypes,
 	fitView,
 	fitViewOptions,
 	...props
 }: FreeFlowProps) => {
-	const nodeTypesWithHandles: NodeTypes | undefined = useMemo(
-		() =>
-			nodeTypes &&
-			Object.fromEntries(
-				Object.entries(nodeTypes).map(([type, component]) => [
-					type,
-					withHandles(component),
-				]),
-			),
-		[nodeTypes],
+	const nodesWithHandles = useMemo(
+		() => nodes.map((node) => ({ ...node, handles: HANDLES })),
+		[nodes],
 	);
 
 	const layoutEdges: LayoutEdgeType[] = useMemo(
@@ -90,7 +74,7 @@ const InnerFlow = ({
 
 	useLayout({
 		engine: "elk",
-		nodes,
+		nodes: nodesWithHandles,
 		edges: layoutEdges,
 		layoutOptions,
 		fitViewAfterLayout: fitView,
@@ -102,8 +86,7 @@ const InnerFlow = ({
 			className={styles["freeFlow"]}
 			nodesDraggable={false}
 			edgeTypes={EDGE_TYPES}
-			{...(nodeTypesWithHandles && { nodeTypes: nodeTypesWithHandles })}
-			defaultNodes={nodes}
+			defaultNodes={nodesWithHandles}
 			defaultEdges={layoutEdges}
 			{...props}
 		>
