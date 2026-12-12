@@ -89,6 +89,18 @@ Proof standards:
 - No mocks. Nothing here crosses a network boundary. ELK runs in the page.
 - Quote the `result.json` lines and the artifact path in your report.
 
+## Compare edge paths
+
+A refactor that must not move any edge needs a stronger check than screenshots. Record the SVG path of every edge in every story before and after the change, and compare the two files:
+
+```bash
+node .claude/skills/verify-freeflow/scripts/dump-paths.mjs /path/to/before.json
+node .claude/skills/verify-freeflow/scripts/dump-paths.mjs /path/to/after.json
+cmp /path/to/before.json /path/to/after.json
+```
+
+Run it twice on the same code first. The two files must match, or the comparison proves nothing.
+
 ## Cleanup
 
 ```bash
