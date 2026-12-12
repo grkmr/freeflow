@@ -87,7 +87,7 @@ Your node components don't need a `Handle`. React Flow draws no edges for a node
 | Field                      | Description                                                                                                                                  |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`, `source`, `target`   | Like React Flow. Ids must be unique.                                                                                                         |
-| `label`                    | Label in the middle of the edge.                                                                                                             |
+| `label`                    | Label in the middle of the edge. A string or number label on an edge with `style.stroke` is filled with that color.                          |
 | `startLabel`, `endLabel`   | Labels at the source and target end.                                                                                                         |
 | `style`                    | SVG styles, e.g. `{ strokeWidth: 3 }` or `{ strokeDasharray: "6 4" }`.                                                                       |
 | `animated`                 | Moving dashes.                                                                                                                               |

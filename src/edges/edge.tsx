@@ -141,15 +141,18 @@ const EdgeLabel = ({
 	x,
 	y,
 	onClick,
+	fill,
 	children,
 }: Position & {
 	onClick?: ((event: MouseEvent<Element>) => void) | undefined;
+	fill?: string | undefined;
 	children: ReactNode;
 }) => {
 	const style = {
 		transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
+		...(fill && { "--freeflow-label-fill": fill }),
 	};
-	const className = `nodrag nopan ${styles["label"]}`;
+	const className = `nodrag nopan ${styles["label"]} ${fill ? styles["filled"] : ""}`;
 
 	return onClick ? (
 		<button
@@ -166,6 +169,9 @@ const EdgeLabel = ({
 		</div>
 	);
 };
+
+const isText = (content: ReactNode) =>
+	typeof content === "string" || typeof content === "number";
 
 export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 	const markerId = useId();
@@ -281,6 +287,7 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 					{hasCenter && (
 						<EdgeLabel
 							{...labelAt("center", label, length / 2)}
+							fill={isText(label) ? style?.stroke : undefined}
 							onClick={onClick}
 						>
 							{label}

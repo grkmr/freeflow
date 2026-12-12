@@ -5,7 +5,7 @@ const STORIES = {
 	"nodes--shapes": { nodes: 4, edges: 4 },
 	"edges--labels": { nodes: 4, edges: 3 },
 	"edges--markers": { nodes: 9, edges: 8 },
-	"edges--styles": { nodes: 5, edges: 4 },
+	"edges--styles": { nodes: 6, edges: 5 },
 	"edges--self-loops": { nodes: 2, edges: 5 },
 	"edges--clickable": { nodes: 6, edges: 5 },
 	"scale--large-graph": { nodes: 180, edges: 237 },

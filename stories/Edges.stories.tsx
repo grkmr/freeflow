@@ -95,6 +95,7 @@ export const Styles = meta.story({
 			},
 		],
 		["source", "animated", { label: "animated", animated: true }],
+		["source", "rich", { label: <em>rich</em>, style: { stroke: "#2563eb" } }],
 	]),
 });
 

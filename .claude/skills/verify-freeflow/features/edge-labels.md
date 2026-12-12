@@ -8,6 +8,7 @@ Edges show a center `label`, a `startLabel` near the source and an `endLabel` ne
 - `labels-ends` renders start and end labels.
 - `labels-clear` keeps every label off every node.
 - `labels-a11y` gives every clickable label button a non-empty accessible name.
+- `labels-fill` fills a text center label with its edge's `style.stroke`, with white text.
 
 ## How to get to it (user POV)
 
@@ -24,6 +25,7 @@ Preconditions:
 - **End labels.** edges--labels shows `1`, `*` and `0..1`. edges--clickable shows `on risk`.
 - **Clear of nodes.** In both stories no child of `.react-flow__edgelabel-renderer` intersects any node box.
 - **Accessible names.** Every `button` in `.react-flow__edgelabel-renderer` has text or an `aria-label`.
+- **Fill.** In edges--styles, `colored` has background `rgb(225, 29, 72)` and text `rgb(255, 255, 255)`. `dashed` (no stroke color) and `rich` (an `<em>`, not text) keep the white background.
 - **Proof.** Per-step screenshots, plus `result.json` and `final.aria.yaml`.
 
 ## Gotchas

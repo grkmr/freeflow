@@ -71,4 +71,41 @@ export default async ({ page, port, step, expect }) => {
 			},
 		);
 	}
+
+	await step(
+		"edges--styles: a text label on a colored edge is filled with the edge color",
+		async () => {
+			await page.goto(storyUrl(port, "edges--styles"));
+			await waitForLayout(page, { timeout: 60000 });
+			const colorsOf = (text) =>
+				labels
+					.locator("div, button")
+					.filter({ has: page.getByText(text, { exact: true }) })
+					.last()
+					.evaluate((el) => {
+						const style = getComputedStyle(el);
+						return { background: style.backgroundColor, color: style.color };
+					});
+			const colored = await colorsOf("colored");
+			const dashed = await colorsOf("dashed");
+			const rich = await colorsOf("rich");
+			expect(
+				colored.background === "rgb(225, 29, 72)",
+				`'colored' background is ${colored.background}`,
+			);
+			expect(
+				colored.color === "rgb(255, 255, 255)",
+				`'colored' text is ${colored.color}`,
+			);
+			expect(
+				dashed.background === "rgb(255, 255, 255)",
+				`'dashed' (no stroke color) background is ${dashed.background}`,
+			);
+			expect(
+				rich.background === "rgb(255, 255, 255)",
+				`'rich' (not text) background is ${rich.background}`,
+			);
+			return `colored: ${colored.background} with ${colored.color} text; dashed and rich stay ${dashed.background}`;
+		},
+	);
 };
