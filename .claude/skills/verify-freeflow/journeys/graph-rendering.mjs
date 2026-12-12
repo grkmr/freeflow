@@ -4,7 +4,7 @@ const STORIES = {
 	"layout--down": { nodes: 8, edges: 9 },
 	"nodes--shapes": { nodes: 4, edges: 4 },
 	"edges--labels": { nodes: 4, edges: 3 },
-	"edges--markers": { nodes: 7, edges: 6 },
+	"edges--markers": { nodes: 9, edges: 8 },
 	"edges--styles": { nodes: 5, edges: 4 },
 	"edges--self-loops": { nodes: 2, edges: 5 },
 	"edges--clickable": { nodes: 6, edges: 5 },
@@ -18,7 +18,7 @@ export default async ({ page, port, step, expect }) => {
 	};
 	const edgePath = (from, to) =>
 		page
-			.getByRole("group", { name: `Edge from ${from} to ${to}` })
+			.getByRole("group", { name: `Edge from ${from} to ${to}`, exact: true })
 			.locator("path.react-flow__edge-path");
 
 	for (const [id, want] of Object.entries(STORIES)) {
@@ -106,35 +106,57 @@ export default async ({ page, port, step, expect }) => {
 	);
 
 	await step(
-		"edges--markers: built-in markers sit on their edges",
+		"edges--markers: every marker is drawn in its edge's color",
 		async () => {
 			await open("edges--markers");
+			const markerOf = async (target, attr) => {
+				const ref = await edgePath("source", target).getAttribute(attr);
+				const id = ref?.match(/^url\('#(.+)'\)$/)?.[1];
+				expect(id, `source to ${target} has no ${attr} (${ref})`);
+				const marker = page.locator(`marker[id="${id}"]`);
+				const count = await marker.count();
+				expect(count === 1, `${count} <marker> elements for ${target} ${attr}`);
+				return {
+					id,
+					color: await marker.evaluate((m) => getComputedStyle(m).color),
+					shape: await marker.evaluate((m) => m.innerHTML),
+				};
+			};
+			const grey = "rgb(177, 177, 183)";
+			const red = "rgb(225, 29, 72)";
 			const want = [
-				["circle", "marker-end", "freeflow-marker-circle"],
-				["diamond", "marker-end", "freeflow-marker-diamond"],
-				["bar", "marker-start", "freeflow-marker-bar"],
+				["arrow", "marker-end", grey],
+				["arrowClosed", "marker-end", grey],
+				["circle", "marker-end", grey],
+				["diamond", "marker-end", grey],
+				["bar", "marker-start", grey],
+				["custom", "marker-end", grey],
+				["red", "marker-start", red],
+				["red", "marker-end", red],
+				["blue", "marker-end", "rgb(37, 99, 235)"],
 			];
-			for (const [target, attr, id] of want) {
-				const value = await edgePath("source", target).getAttribute(attr);
-				expect(value === `url('#${id}')`, `${target}: ${attr} is ${value}`);
+			const seen = [];
+			for (const [target, attr, color] of want) {
+				const marker = await markerOf(target, attr);
+				expect(
+					marker.color === color,
+					`${target} ${attr} is ${marker.color}, want ${color}`,
+				);
+				seen.push({ target, attr, ...marker });
 			}
-			return "circle, diamond (end) and bar (start) reference their markers";
-		},
-	);
-
-	await step(
-		"edges--markers: the custom openArrow marker ends source to custom",
-		async () => {
-			const id = "freeflow-custom-marker-openArrow";
-			const end = await edgePath("source", "custom").getAttribute("marker-end");
-			expect(end === `url('#${id}')`, `marker-end is ${end}`);
-			const defs = await page.locator(`marker#${id}`).count();
-			expect(defs === 1, `${defs} <marker id="${id}"> definitions rendered`);
-			const stroke = await page
-				.locator(`marker#${id} path`)
-				.evaluate((p) => getComputedStyle(p).stroke);
-			expect(stroke === "rgb(177, 177, 183)", `marker stroke is ${stroke}`);
-			return `marker-end ${end}, drawn in the edge stroke color`;
+			const ids = new Set(seen.map((m) => m.id));
+			expect(ids.size === seen.length, "two edge ends share a marker id");
+			const shapeOf = (target, attr) =>
+				seen.find((m) => m.target === target && m.attr === attr).shape;
+			expect(
+				shapeOf("red", "marker-end") === shapeOf("custom", "marker-end"),
+				"the red edge's custom marker differs from the grey one",
+			);
+			expect(
+				shapeOf("circle", "marker-end") !== shapeOf("diamond", "marker-end"),
+				"circle and diamond draw the same shape",
+			);
+			return `${seen.length} marker ends, each with its own <marker>; grey ones ${grey}, both ends of the red edge ${red}, the blue marker on a red edge rgb(37, 99, 235)`;
 		},
 	);
 };
