@@ -71,6 +71,49 @@ export const Markers = meta.story({
 	},
 });
 
+const red = { stroke: "#e11d48" };
+const blue = { stroke: "#2563eb" };
+
+export const ColoredMarkers = meta.story({
+	args: {
+		...graph([
+			[
+				"source",
+				"diamond",
+				{
+					label: "red diamond",
+					style: red,
+					markerEnd: { type: EDGE_MARKERS.diamond, color: red.stroke },
+				},
+			],
+			[
+				"source",
+				"again",
+				{
+					label: "red diamond again",
+					style: red,
+					markerEnd: { type: EDGE_MARKERS.diamond, color: red.stroke },
+				},
+			],
+			[
+				"source",
+				"custom",
+				{
+					label: "blue custom",
+					style: blue,
+					markerEnd: { type: STORY_MARKERS.ids.openArrow, color: blue.stroke },
+				},
+			],
+			[
+				"source",
+				"plain",
+				{ label: "uncolored", markerEnd: EDGE_MARKERS.diamond },
+			],
+		]),
+		markers: STORY_MARKERS,
+	},
+});
+
 export const Styles = meta.story({
 	args: graph([
 		[

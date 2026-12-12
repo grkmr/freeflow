@@ -1,5 +1,6 @@
 import type { EdgeMarkerType, Node } from "@xyflow/react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { ColoredMarker } from "../edges/markers";
 
 export type Position = {
 	x: number;
@@ -12,8 +13,8 @@ export type EdgeType = {
 	target: string;
 	style?: CSSProperties;
 	animated?: boolean;
-	markerStart?: EdgeMarkerType;
-	markerEnd?: EdgeMarkerType;
+	markerStart?: EdgeMarkerType | ColoredMarker;
+	markerEnd?: EdgeMarkerType | ColoredMarker;
 	label?: ReactNode;
 	startLabel?: ReactNode;
 	endLabel?: ReactNode;

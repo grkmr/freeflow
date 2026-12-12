@@ -1,3 +1,4 @@
+import type { EdgeMarkerType } from "@xyflow/react";
 import type { ReactNode } from "react";
 
 const MARKER_COLOR = "var(--xy-edge-stroke, #b1b1b7)";
@@ -46,33 +47,94 @@ export const defineMarkers = <Name extends string>(
 	shapes: Record<Name, MarkerShape>,
 ) => createMarkers("freeflow-custom-marker", shapes);
 
-const markerElements = ({ ids, shapes }: Markers) =>
-	Object.entries<MarkerShape>(shapes).map(([name, { size, children }]) => (
-		<marker
-			key={ids[name]}
-			id={ids[name]}
-			viewBox="0 0 10 10"
-			refX={10}
-			refY={5}
-			markerWidth={size}
-			markerHeight={size}
-			orient="auto-start-reverse"
-			markerUnits="userSpaceOnUse"
-			style={{ color: MARKER_COLOR }}
-		>
-			{children}
-		</marker>
-	));
+export type MarkerId =
+	| `freeflow-marker-${string}`
+	| `freeflow-custom-marker-${string}`;
+
+export type ColoredMarker = { type: MarkerId; color: string };
+
+export const isColoredMarker = (
+	marker: EdgeMarkerType | ColoredMarker | undefined,
+): marker is ColoredMarker =>
+	typeof marker === "object" && marker.type.startsWith("freeflow-");
+
+const encodeColor = (color: string) =>
+	[...color]
+		.map((char) =>
+			/[a-zA-Z0-9]/.test(char)
+				? char
+				: `_${(char.codePointAt(0) ?? 0).toString(16)}`,
+		)
+		.join("");
+
+export const coloredMarkerId = ({ type, color }: ColoredMarker) =>
+	`${type}--${encodeColor(color)}`;
+
+const MarkerElement = ({
+	id,
+	shape: { size, children },
+	color,
+}: {
+	id: string;
+	shape: MarkerShape;
+	color: string;
+}) => (
+	<marker
+		id={id}
+		viewBox="0 0 10 10"
+		refX={10}
+		refY={5}
+		markerWidth={size}
+		markerHeight={size}
+		orient="auto-start-reverse"
+		markerUnits="userSpaceOnUse"
+		style={{ color }}
+	>
+		{children}
+	</marker>
+);
+
+const shapesById = ({ ids, shapes }: Markers) =>
+	Object.entries<MarkerShape>(shapes).map(
+		([name, shape]) => [ids[name] as string, shape] as const,
+	);
 
 export const EdgeMarkerDefinitions = ({
 	markers,
+	coloredMarkers,
 }: {
 	markers?: Markers | undefined;
-}) => (
-	<svg style={{ position: "absolute", width: 0, height: 0 }} aria-hidden="true">
-		<defs>
-			{markerElements(BUILT_IN_MARKERS)}
-			{markers && markerElements(markers)}
-		</defs>
-	</svg>
-);
+	coloredMarkers: ColoredMarker[];
+}) => {
+	const shapes = new Map([
+		...shapesById(BUILT_IN_MARKERS),
+		...(markers ? shapesById(markers) : []),
+	]);
+
+	return (
+		<svg
+			style={{ position: "absolute", width: 0, height: 0 }}
+			aria-hidden="true"
+		>
+			<defs>
+				{[...shapes].map(([id, shape]) => (
+					<MarkerElement key={id} id={id} shape={shape} color={MARKER_COLOR} />
+				))}
+				{coloredMarkers.map((marker) => {
+					const shape = shapes.get(marker.type);
+					const id = coloredMarkerId(marker);
+					return (
+						shape && (
+							<MarkerElement
+								key={id}
+								id={id}
+								shape={shape}
+								color={marker.color}
+							/>
+						)
+					);
+				})}
+			</defs>
+		</svg>
+	);
+};

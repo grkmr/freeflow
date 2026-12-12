@@ -1,6 +1,7 @@
 import {
 	Background,
 	Controls,
+	type EdgeMarkerType,
 	type EdgeTypes,
 	type NodeHandle,
 	Position,
@@ -11,7 +12,13 @@ import styles from "./FreeFlow.module.css";
 import "@xyflow/react/dist/style.css";
 import { type ComponentProps, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
-import { EdgeMarkerDefinitions, type Markers } from "./edges/markers";
+import {
+	type ColoredMarker,
+	coloredMarkerId,
+	EdgeMarkerDefinitions,
+	isColoredMarker,
+	type Markers,
+} from "./edges/markers";
 import { useLayout } from "./hooks/useLayout";
 import { DEFAULT_LAYOUT_OPTIONS } from "./hooks/useLayout/config";
 import type { EdgeType, FreeFlowNode } from "./types/FreeFlow";
@@ -40,6 +47,9 @@ const HANDLES: NodeHandle[] = [
 	{ type: "source", position: Position.Bottom, x: 0, y: 0 },
 ];
 
+const toMarker = (marker: EdgeMarkerType | ColoredMarker) =>
+	isColoredMarker(marker) ? coloredMarkerId(marker) : marker;
+
 const InnerFlow = ({
 	edges,
 	layoutOptions = DEFAULT_LAYOUT_OPTIONS,
@@ -57,9 +67,19 @@ const InnerFlow = ({
 	const layoutEdges: LayoutEdgeType[] = useMemo(
 		() =>
 			edges.map((original) => {
-				const { startLabel, endLabel, onClick, clickIcon, ...edge } = original;
+				const {
+					startLabel,
+					endLabel,
+					onClick,
+					clickIcon,
+					markerStart,
+					markerEnd,
+					...edge
+				} = original;
 				return {
 					...edge,
+					...(markerStart && { markerStart: toMarker(markerStart) }),
+					...(markerEnd && { markerEnd: toMarker(markerEnd) }),
 					type: "layout",
 					data: {
 						startLabel,
@@ -69,6 +89,18 @@ const InnerFlow = ({
 					},
 				} satisfies LayoutEdgeType;
 			}),
+		[edges],
+	);
+
+	const coloredMarkers = useMemo(
+		() => [
+			...new Map(
+				edges
+					.flatMap(({ markerStart, markerEnd }) => [markerStart, markerEnd])
+					.filter(isColoredMarker)
+					.map((marker) => [coloredMarkerId(marker), marker]),
+			).values(),
+		],
 		[edges],
 	);
 
@@ -90,7 +122,10 @@ const InnerFlow = ({
 			defaultEdges={layoutEdges}
 			{...props}
 		>
-			<EdgeMarkerDefinitions markers={markers} />
+			<EdgeMarkerDefinitions
+				markers={markers}
+				coloredMarkers={coloredMarkers}
+			/>
 			<Background />
 			<Controls />
 		</ReactFlow>

@@ -97,9 +97,25 @@ Your node components don't need a `Handle`. React Flow draws no edges for a node
 
 Self-loops (`source === target`) are supported, also several on one node.
 
+### Marker colors
+
+`EDGE_MARKERS` and custom markers use the default edge stroke color. To give one a color of its own, pass it as an object with `type` and `color`:
+
+```tsx
+const edge = {
+	id: "a-b",
+	source: "a",
+	target: "b",
+	style: { stroke: "#e11d48" },
+	markerEnd: { type: EDGE_MARKERS.diamond, color: "#e11d48" },
+};
+```
+
+FreeFlow defines one marker per marker and color pair, so edges with the same pair share it. For React Flow's `MarkerType.Arrow` and `MarkerType.ArrowClosed`, use React Flow's own `color` field.
+
 ### Custom markers
 
-Define your own markers with `defineMarkers`, pass them to `FreeFlow` as `markers`, and use their ids as `markerStart` or `markerEnd`. Draw each marker in a 10×10 box pointing right, with its tip at `x = 10`. `currentColor` is the edge stroke color, and `size` is the rendered size in pixels. A marker flips automatically when used as `markerStart`.
+Define your own markers with `defineMarkers`, pass them to `FreeFlow` as `markers`, and use their ids as `markerStart` or `markerEnd`. Draw each marker in a 10×10 box pointing right, with its tip at `x = 10`. `currentColor` is the marker color, and `size` is the rendered size in pixels. A marker flips automatically when used as `markerStart`.
 
 ```tsx
 import { defineMarkers, FreeFlow } from "@grkmr/freeflow";

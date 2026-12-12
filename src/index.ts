@@ -1,5 +1,6 @@
 export { type Edge, MarkerType } from "@xyflow/react";
 export {
+	type ColoredMarker,
 	defineMarkers,
 	EDGE_MARKERS,
 	type MarkerShape,

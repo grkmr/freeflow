@@ -5,6 +5,7 @@ const STORIES = {
 	"nodes--shapes": { nodes: 4, edges: 4 },
 	"edges--labels": { nodes: 4, edges: 3 },
 	"edges--markers": { nodes: 7, edges: 6 },
+	"edges--colored-markers": { nodes: 5, edges: 4 },
 	"edges--styles": { nodes: 5, edges: 4 },
 	"edges--self-loops": { nodes: 2, edges: 5 },
 	"edges--clickable": { nodes: 6, edges: 5 },
@@ -135,6 +136,43 @@ export default async ({ page, port, step, expect }) => {
 				.evaluate((p) => getComputedStyle(p).stroke);
 			expect(stroke === "rgb(177, 177, 183)", `marker stroke is ${stroke}`);
 			return `marker-end ${end}, drawn in the edge stroke color`;
+		},
+	);
+
+	await step(
+		"edges--colored-markers: each colored marker is drawn in its own color",
+		async () => {
+			await open("edges--colored-markers");
+			const markerOf = async (target) => {
+				const end = await edgePath("source", target).getAttribute("marker-end");
+				const id = end?.match(/^url\('#(.+)'\)$/)?.[1];
+				expect(id, `source to ${target} has no marker-end (${end})`);
+				const color = await page
+					.locator(`marker[id="${id}"] path`)
+					.evaluate((p) => {
+						const style = getComputedStyle(p);
+						return style.fill === "none" ? style.stroke : style.fill;
+					});
+				return { id, color };
+			};
+			const red = await markerOf("diamond");
+			const redAgain = await markerOf("again");
+			const blue = await markerOf("custom");
+			const plain = await markerOf("plain");
+			expect(red.color === "rgb(225, 29, 72)", `red diamond is ${red.color}`);
+			expect(blue.color === "rgb(37, 99, 235)", `blue custom is ${blue.color}`);
+			expect(
+				plain.color === "rgb(177, 177, 183)",
+				`uncolored diamond is ${plain.color}`,
+			);
+			expect(redAgain.id === red.id, "two red diamonds use different markers");
+			expect(
+				plain.id !== red.id,
+				"colored and uncolored diamond share a marker",
+			);
+			const redDefs = await page.locator(`marker[id="${red.id}"]`).count();
+			expect(redDefs === 1, `${redDefs} definitions of ${red.id}`);
+			return `red diamond ${red.color}, blue custom ${blue.color}, uncolored ${plain.color}; both red edges share 1 marker`;
 		},
 	);
 };
