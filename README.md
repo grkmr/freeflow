@@ -145,6 +145,23 @@ const layoutOptions = {
 
 All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
 
+## Canvas
+
+FreeFlow renders no background and no controls. Add React Flow's components as children, with your own buttons if you like:
+
+```tsx
+import { Background, ControlButton, Controls } from "@xyflow/react";
+
+<FreeFlow nodes={nodes} edges={edges}>
+	<Background />
+	<Controls showInteractive={false}>
+		<ControlButton onClick={download} title="Download">
+			<DownloadIcon />
+		</ControlButton>
+	</Controls>
+</FreeFlow>;
+```
+
 ## Development
 
 ```bash

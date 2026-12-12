@@ -1,6 +1,4 @@
 import {
-	Background,
-	Controls,
 	type EdgeTypes,
 	type NodeHandle,
 	Position,
@@ -47,6 +45,7 @@ const InnerFlow = ({
 	nodes,
 	fitView,
 	fitViewOptions,
+	children,
 	...props
 }: FreeFlowProps) => {
 	const nodesWithHandles = useMemo(
@@ -91,8 +90,7 @@ const InnerFlow = ({
 			{...props}
 		>
 			<EdgeMarkerDefinitions markers={markers} />
-			<Background />
-			<Controls />
+			{children}
 		</ReactFlow>
 	);
 };

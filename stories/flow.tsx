@@ -1,3 +1,4 @@
+import { Background, Controls } from "@xyflow/react";
 import type { ComponentProps } from "react";
 import { type EdgeType, FreeFlow, MarkerType } from "../src";
 import { NODE_TYPES, type RectangleNode, type RoundNode } from "./nodes";
@@ -36,8 +37,17 @@ export const graph = (
 	return { nodes, edges };
 };
 
-export const Flow = (props: ComponentProps<typeof FreeFlow>) => (
+type FlowProps = ComponentProps<typeof FreeFlow>;
+
+export const BareFlow = (props: FlowProps) => (
 	<div style={{ height: "100vh" }}>
 		<FreeFlow nodeTypes={NODE_TYPES} fitView {...props} />
 	</div>
+);
+
+export const Flow = (props: FlowProps) => (
+	<BareFlow {...props}>
+		<Background />
+		<Controls />
+	</BareFlow>
 );
