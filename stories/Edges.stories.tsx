@@ -1,11 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import preview from "../.storybook/preview";
 import {
-	defineMarkers,
 	EDGE_MARKERS,
 	type EdgeType,
 	type FreeFlowNode,
-	MarkerType,
+	type MarkerShape,
 } from "../src";
 import { EdgePopover, getAnchor, type OpenEdge } from "./EdgePopover";
 import { Flow, graph, type StoryEdge } from "./flow";
@@ -27,29 +26,23 @@ export const Labels = meta.story({
 	]),
 });
 
-const STORY_MARKERS = defineMarkers({
-	openArrow: {
-		size: 12,
-		children: (
-			<path
-				d="M 1 1 L 10 5 L 1 9"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth={1.5}
-			/>
-		),
-	},
-});
+const HOLLOW_DIAMOND: MarkerShape = {
+	size: 14,
+	children: (
+		<path
+			d="M 0.5 5 L 5 1.5 L 9.5 5 L 5 8.5 Z"
+			fill="#ffffff"
+			stroke="currentColor"
+			strokeWidth={1}
+		/>
+	),
+};
 
 export const Markers = meta.story({
 	args: {
 		...graph([
-			[
-				"source",
-				"arrow",
-				{ label: "Arrow", markerEnd: { type: MarkerType.Arrow } },
-			],
-			["source", "arrowClosed", { label: "ArrowClosed" }],
+			["source", "arrow", { label: "arrow", markerEnd: EDGE_MARKERS.arrow }],
+			["source", "arrowClosed", { label: "arrowClosed" }],
 			["source", "circle", { label: "circle", markerEnd: EDGE_MARKERS.circle }],
 			[
 				"source",
@@ -61,13 +54,27 @@ export const Markers = meta.story({
 				"bar",
 				{ label: "bar (start)", markerStart: EDGE_MARKERS.bar },
 			],
+			["source", "custom", { label: "custom", markerEnd: HOLLOW_DIAMOND }],
 			[
 				"source",
-				"custom",
-				{ label: "custom", markerEnd: STORY_MARKERS.ids.openArrow },
+				"red",
+				{
+					label: "red",
+					style: { stroke: "#e11d48" },
+					markerStart: EDGE_MARKERS.bar,
+					markerEnd: HOLLOW_DIAMOND,
+				},
+			],
+			[
+				"source",
+				"blue",
+				{
+					label: "blue marker",
+					style: { stroke: "#e11d48" },
+					markerEnd: { ...EDGE_MARKERS.diamond, color: "#2563eb" },
+				},
 			],
 		]),
-		markers: STORY_MARKERS,
 	},
 });
 
@@ -85,7 +92,6 @@ export const Styles = meta.story({
 			{
 				label: "colored",
 				style: { stroke: "#e11d48" },
-				markerEnd: { type: MarkerType.ArrowClosed, color: "#e11d48" },
 			},
 		],
 		["source", "animated", { label: "animated", animated: true }],

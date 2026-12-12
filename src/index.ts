@@ -1,10 +1,5 @@
-export { type Edge, MarkerType } from "@xyflow/react";
-export {
-	defineMarkers,
-	EDGE_MARKERS,
-	type MarkerShape,
-	type Markers,
-} from "./edges/markers";
+export type { Edge } from "@xyflow/react";
+export { EDGE_MARKERS, type MarkerShape } from "./edges/markers";
 export { FreeFlow } from "./FreeFlow";
 export type {
 	CircleNode,
