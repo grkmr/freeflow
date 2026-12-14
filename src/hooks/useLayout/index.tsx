@@ -4,7 +4,7 @@ import {
 	useNodesInitialized,
 	useReactFlow,
 } from "@xyflow/react";
-import { useEffect, useEffectEvent, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { LayoutEdgeType } from "../../edges/edge";
 import type { LayoutSettings } from "../../types/FreeFlow";
 import { clipEdgesToShapes } from "./clipToShape";
@@ -49,6 +49,7 @@ type UseLayoutProps = {
 	fitViewAfterLayout?: boolean | undefined;
 	fitViewOptions?: FitViewOptions | undefined;
 	onLayoutError?: ((error: Error) => void) | undefined;
+	onLayoutLoading?: ((loading: boolean) => void) | undefined;
 };
 
 const toError = (error: unknown) =>
@@ -61,9 +62,15 @@ export const useLayout = ({
 	fitViewAfterLayout,
 	fitViewOptions,
 	onLayoutError = console.error,
+	onLayoutLoading,
 }: UseLayoutProps) => {
 	const { getNodes, setNodes, setEdges, fitView: fitViewport } = useReactFlow();
 	const nodesInitialized = useNodesInitialized();
+	const [settled, setSettled] = useState<{
+		nodes: Node[];
+		edges: LayoutEdgeType[];
+		layout: LayoutSettings;
+	}>();
 
 	const layoutKey = JSON.stringify(layout);
 	const stableLayout = useMemo(
@@ -78,6 +85,20 @@ export const useLayout = ({
 	const onError = useEffectEvent((error: unknown) => {
 		onLayoutError(toError(error));
 	});
+
+	const loading =
+		nodes.length > 0 &&
+		(settled?.nodes !== nodes ||
+			settled.edges !== edges ||
+			settled.layout !== stableLayout);
+
+	const onLoading = useEffectEvent((value: boolean) => {
+		onLayoutLoading?.(value);
+	});
+
+	useEffect(() => {
+		onLoading(loading);
+	}, [loading]);
 
 	useEffect(() => {
 		if (!nodesInitialized) return;
@@ -106,10 +127,13 @@ export const useLayout = ({
 				if (cancelled) return;
 				setNodes(result.nodes);
 				setEdges(clipEdgesToShapes(result.edges, result.nodes));
+				setSettled({ nodes, edges, layout: stableLayout });
 				onLayout();
 			},
 			(error) => {
-				if (!cancelled) onError(error);
+				if (cancelled) return;
+				onError(error);
+				setSettled({ nodes, edges, layout: stableLayout });
 			},
 		);
 

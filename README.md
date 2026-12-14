@@ -211,6 +211,19 @@ const SETTINGS = {
 <FreeFlow {...SETTINGS[engine]} nodes={nodes} edges={edges} />;
 ```
 
+### Layout loading
+
+Before the first layout lands, the nodes sit piled at the origin. To cover them or show a loading state, pass `onLayoutLoading`. It gets `true` from mount and whenever a new layout starts, for example when `nodes` change, and `false` once that layout is done or has failed. A graph without nodes reports `false`:
+
+```tsx
+const [loading, setLoading] = useState(true);
+
+<>
+	{loading && <Spinner />}
+	<FreeFlow onLayoutLoading={setLoading} nodes={nodes} edges={edges} />
+</>;
+```
+
 ### Layout errors
 
 A layout fails when an engine rejects its options, such as an unknown ELK algorithm or a graphlay `limits.max_nodes` below the node count. The nodes then keep their last positions. FreeFlow logs the error with `console.error`, or passes it to `onLayoutError` when you set one:

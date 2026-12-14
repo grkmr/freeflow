@@ -11,7 +11,7 @@ if (!outFile) {
 const index = await (await fetch(`http://127.0.0.1:${port}/index.json`)).json();
 const ids = Object.values(index.entries)
 	.filter(
-		(entry) => entry.type === "story" && !entry.tags?.includes("layout-fails"),
+		(entry) => entry.type === "story" && !entry.tags?.includes("no-layout"),
 	)
 	.map((entry) => entry.id)
 	.sort();
