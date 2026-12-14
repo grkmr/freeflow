@@ -6,3 +6,7 @@
 .freeFlow :global(.react-flow__handle) {
 	opacity: 0;
 }
+
+.pending :global(.react-flow__viewport) {
+	visibility: hidden;
+}

@@ -73,7 +73,7 @@ export const App = () => (
 );
 ```
 
-Positions are set by the layout, so nodes need none. `NodeInput<N>` is your node type `N` with `position` optional. Use `N` itself for `NodeProps`. Define `nodeTypes` outside your component, and keep `nodes` and `edges` stable (e.g. with `useMemo`): a new array on every render starts a new layout. `layoutOptions` are compared by value, so writing them inline is fine. Changing `nodes` or `edges` lays the graph out again, so you can add, remove or change them without remounting.
+Positions are set by the layout, so nodes need none. The graph stays hidden until its first layout is done. `NodeInput<N>` is your node type `N` with `position` optional. Use `N` itself for `NodeProps`. Define `nodeTypes` outside your component, and keep `nodes` and `edges` stable (e.g. with `useMemo`): a new array on every render starts a new layout. `layoutOptions` are compared by value, so writing them inline is fine. Changing `nodes` or `edges` lays the graph out again, so you can add, remove or change them without remounting.
 
 ## Nodes
 

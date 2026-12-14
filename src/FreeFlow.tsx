@@ -51,6 +51,7 @@ const InnerFlow = ({
 	fitView,
 	fitViewOptions,
 	onLayoutError,
+	className,
 	children,
 	...props
 }: FreeFlowProps) => {
@@ -97,7 +98,7 @@ const InnerFlow = ({
 		[edges],
 	);
 
-	useLayout({
+	const { laidOut } = useLayout({
 		layout,
 		nodes: nodesWithHandles,
 		edges: layoutEdges,
@@ -108,7 +109,9 @@ const InnerFlow = ({
 
 	return (
 		<ReactFlow
-			className={styles["freeFlow"]}
+			className={[styles["freeFlow"], !laidOut && styles["pending"], className]
+				.filter(Boolean)
+				.join(" ")}
 			nodesDraggable={false}
 			edgeTypes={EDGE_TYPES}
 			defaultNodes={nodesWithHandles}

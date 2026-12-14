@@ -71,7 +71,7 @@ Stable handles, all from the real DOM:
 | Edge popover                    | `getByRole("dialog", { name: "checkout to payment" })`                                                                                                                                                                                                                                                                                                                                                                                 |
 | Viewport controls               | buttons named `Zoom In`, `Zoom Out`, `Fit View`, `Toggle Interactivity`                                                                                                                                                                                                                                                                                                                                                                |
 
-Wait with `waitForLayout(page)`, never a fixed sleep. ELK runs asynchronously after React Flow measures the nodes. Nodes first appear stacked at the origin, then jump into place.
+Wait with `waitForLayout(page)`, never a fixed sleep. ELK runs asynchronously after React Flow measures the nodes. Nodes first render stacked at the origin, hidden, and appear once the first layout lands.
 
 ## Evidence
 
