@@ -194,6 +194,9 @@ importers:
       elkjs:
         specifier: ^0.12.2
         version: 0.12.2
+      graphlay:
+        specifier: ^0.5.0
+        version: 0.5.0
       react:
         specifier: ^19.2.0
         version: 19.2.8
@@ -1509,6 +1512,9 @@ packages:
   get-tsconfig@5.0.0-beta.6:
     resolution: {integrity: sha512-X6fBC0pmImC70gvX2zm56go9hx0MyoGVdG0tUCkg/D+Xnh5TJsOZ7iDbOdI3PvmtrDxnu1YdDufpK2QJX1Meqw==}
     engines: {node: '>=20.20.0'}
+
+  graphlay@0.5.0:
+    resolution: {integrity: sha512-E41K8P70ljdzxAQ1Ly8Ev3sPMIdRnQgrZDBIemFhMm2oIzIgAGMBAT4bdBPq0aURXMk0+QQfMmiGS50l5SSwEg==}
 
   hookable@6.1.2:
     resolution: {integrity: sha512-+abwxtiEA52GCVIsQqut3S/uKTbUwYIp4Pe/vv+6py5XiXBCqMZHg6pA6Y5qhgLSEys0/cYuPbO0z1QFj5ZCmg==}
@@ -2834,6 +2840,8 @@ snapshots:
   get-tsconfig@5.0.0-beta.6:
     dependencies:
       resolve-pkg-maps: 1.0.0
+
+  graphlay@0.5.0: {}
 
   hookable@6.1.2: {}
 

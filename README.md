@@ -1,6 +1,6 @@
 # FreeFlow
 
-React Flow graphs that lay themselves out. FreeFlow positions your nodes and routes your edges with [ELK](https://eclipse.dev/elk/) or [Graphviz](https://graphviz.org), and draws the edges with labels, markers and click handlers.
+React Flow graphs that lay themselves out. FreeFlow positions your nodes and routes your edges with [ELK](https://eclipse.dev/elk/), [Graphviz](https://graphviz.org) or [graphlay](https://aarkue.github.io/graphlay/), and draws the edges with labels, markers and click handlers.
 
 ## Install
 
@@ -172,6 +172,27 @@ const layoutOptions = {
 ```
 
 A node's `layoutOptions` are Graphviz node attributes. `dot` makes room for the labels. The other layouts lengthen edges that carry labels, but they don't check labels against each other, so labels can still overlap.
+
+### graphlay
+
+Set `layoutEngine="graphlay"` to lay the graph out with [graphlay](https://aarkue.github.io/graphlay/), a deterministic layered engine. It runs as WebAssembly and is only loaded when you use it. Its `layoutOptions` are [graphlay options](https://aarkue.github.io/graphlay/docs/guide), with nested fields joined by dots, plus `preset` to pick the preset (`layered` by default):
+
+```tsx
+const layoutOptions = {
+	preset: "process_map",
+	direction: "leftright",
+	"routing.style": "diagonal",
+};
+
+<FreeFlow
+	layoutEngine="graphlay"
+	layoutOptions={layoutOptions}
+	nodes={nodes}
+	edges={edges}
+/>;
+```
+
+`true`, `false` and numbers are passed as such. The default is `direction: "topbottom"`, because graphlay itself lays out left to right. A node's `layoutOptions` are graphlay node fields, such as `rank: "last"`. graphlay makes room for center labels. Start and end labels are placed along the edge.
 
 All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
 

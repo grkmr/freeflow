@@ -19,4 +19,8 @@ export const DEFAULT_LAYOUT_OPTIONS = {
 		ranksep: "0.83",
 		overlap: "false",
 	},
+	graphlay: {
+		preset: "layered",
+		direction: "topbottom",
+	},
 } as const satisfies Record<string, Record<string, string>>;
