@@ -37,6 +37,7 @@ export type LayoutEdgeType = Edge<
 		clickIcon?: ReactNode;
 		markerStart?: MarkerShape | undefined;
 		markerEnd?: MarkerShape | undefined;
+		layoutOptions?: Record<string, string> | undefined;
 	},
 	"layout"
 >;

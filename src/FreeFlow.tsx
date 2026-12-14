@@ -81,6 +81,7 @@ const InnerFlow = ({
 					clickIcon,
 					markerStart,
 					markerEnd,
+					layoutOptions,
 					...edge
 				} = original;
 				return {
@@ -93,6 +94,7 @@ const InnerFlow = ({
 						markerEnd,
 						onClick: onClick && ((event) => onClick(original, event)),
 						clickIcon,
+						layoutOptions,
 					},
 				} satisfies LayoutEdgeType;
 			}),

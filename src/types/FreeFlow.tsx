@@ -16,6 +16,7 @@ export type EdgeType = {
 	id: string;
 	source: string;
 	target: string;
+	layoutOptions?: Record<string, string> | undefined;
 	style?: CSSProperties;
 	animated?: boolean;
 	markerStart?: MarkerShape;

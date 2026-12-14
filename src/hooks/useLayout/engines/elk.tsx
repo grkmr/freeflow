@@ -44,6 +44,9 @@ export const elkLayout = async (
 			id: edge.id,
 			sources: [edge.source],
 			targets: [edge.target],
+			...(edge.data?.layoutOptions && {
+				layoutOptions: edge.data.layoutOptions,
+			}),
 			labels: getLabels(edge).map(([kind, label, size]) => ({
 				id: labelId(edge.id, kind),
 				text: typeof label === "string" ? label : kind,

@@ -66,9 +66,10 @@ export const graphlayLayout = async (
 					...toOptionTree(layoutOptions),
 				}),
 			),
-			edges: laidOutEdges.map(({ id, source, target }) => {
+			edges: laidOutEdges.map(({ id, source, target, data }) => {
 				const labelSize = labelSizes.get(id);
 				return {
+					...toOptionTree(data?.layoutOptions),
 					source: indices.get(source),
 					target: indices.get(target),
 					...(labelSize && { label_size: labelSize }),
