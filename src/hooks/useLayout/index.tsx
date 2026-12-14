@@ -26,7 +26,11 @@ type UseLayoutProps = {
 	layoutOptions?: Record<string, string> | undefined;
 	fitViewAfterLayout?: boolean | undefined;
 	fitViewOptions?: FitViewOptions | undefined;
+	onLayoutError?: ((error: Error) => void) | undefined;
 };
+
+const toError = (error: unknown) =>
+	error instanceof Error ? error : new Error(String(error));
 
 export const useLayout = ({
 	engine,
@@ -35,6 +39,7 @@ export const useLayout = ({
 	layoutOptions,
 	fitViewAfterLayout,
 	fitViewOptions,
+	onLayoutError = console.error,
 }: UseLayoutProps) => {
 	const { getNodes, setNodes, setEdges, fitView: fitViewport } = useReactFlow();
 	const nodesInitialized = useNodesInitialized();
@@ -43,6 +48,10 @@ export const useLayout = ({
 
 	const onLayout = useEffectEvent(() => {
 		if (fitViewAfterLayout) fitViewport(fitViewOptions);
+	});
+
+	const onError = useEffectEvent((error: unknown) => {
+		onLayoutError(toError(error));
 	});
 
 	useEffect(() => {
@@ -67,12 +76,17 @@ export const useLayout = ({
 
 		let cancelled = false;
 
-		layoutFunction(merged, edges, layoutOptions).then((result) => {
-			if (cancelled) return;
-			setNodes(result.nodes);
-			setEdges(clipEdgesToShapes(result.edges, result.nodes));
-			onLayout();
-		});
+		layoutFunction(merged, edges, layoutOptions).then(
+			(result) => {
+				if (cancelled) return;
+				setNodes(result.nodes);
+				setEdges(clipEdgesToShapes(result.edges, result.nodes));
+				onLayout();
+			},
+			(error) => {
+				if (!cancelled) onError(error);
+			},
+		);
 
 		return () => {
 			cancelled = true;
