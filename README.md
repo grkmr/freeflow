@@ -53,7 +53,7 @@ const nodes: (BoxNode | DotNode)[] = [
 		id: "b",
 		type: "box",
 		position: { x: 0, y: 0 },
-		data: { label: "parse", shape: "rectangle" },
+		data: { label: "parse" },
 	},
 ];
 
@@ -78,7 +78,7 @@ Positions are set by the layout, so `{ x: 0, y: 0 }` is fine. Define `nodeTypes`
 
 ## Nodes
 
-Every node is a `ShapeNode` and says its shape in `data.shape`. `RectangleNode` and `CircleNode` are shorthands for the first two. Edges end on the shape's outline instead of the bounding box:
+Every node is a `ShapeNode` and says its shape in `data.shape`. A node without one is a rectangle. `RectangleNode` and `CircleNode` are shorthands for the first two. Edges end on the shape's outline instead of the bounding box:
 
 | `shape`     | Outline, as a CSS `clip-path` on the node's box              |
 | ----------- | ------------------------------------------------------------ |
