@@ -1,6 +1,6 @@
 # FreeFlow
 
-React Flow graphs that lay themselves out. FreeFlow positions your nodes and routes your edges with [ELK](https://eclipse.dev/elk/), and draws the edges with labels, markers and click handlers.
+React Flow graphs that lay themselves out. FreeFlow positions your nodes and routes your edges with [ELK](https://eclipse.dev/elk/) or [Graphviz](https://graphviz.org), and draws the edges with labels, markers and click handlers.
 
 ## Install
 
@@ -151,6 +151,27 @@ const layoutOptions = {
 ```
 
 `elk.edgeRouting` can be `SPLINES`, `ORTHOGONAL` or `POLYLINE`. The `layered` algorithm also places the labels and makes room for them.
+
+### Graphviz
+
+Set `layoutEngine="graphviz"` to lay the graph out with [Graphviz](https://graphviz.org) instead. It runs as WebAssembly and is only loaded when you use it. Its `layoutOptions` are [Graphviz graph attributes](https://graphviz.org/docs/graph/), plus `layout` to pick the [layout engine](https://graphviz.org/docs/layouts/) (`dot` by default):
+
+```tsx
+const layoutOptions = {
+	layout: "dot",
+	rankdir: "LR",
+	splines: "ortho",
+};
+
+<FreeFlow
+	layoutEngine="graphviz"
+	layoutOptions={layoutOptions}
+	nodes={nodes}
+	edges={edges}
+/>;
+```
+
+A node's `layoutOptions` are Graphviz node attributes. `dot` makes room for the labels. The other layouts lengthen edges that carry labels, but they don't check labels against each other, so labels can still overlap.
 
 All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
 

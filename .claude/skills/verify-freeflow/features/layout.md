@@ -25,12 +25,12 @@ Preconditions:
 - Baseline preconditions from the README hold.
 - The Layout stories share one graph: fetch, parse, cache, validate, enrich, transform, store and notify.
 
-- **Down.** Run `sb.mjs run layout`. In layout--down, `parse` sits below `fetch` and at least one edge path has a `C` command.
-- **Right.** In layout--right, `parse` sits right of `fetch`.
-- **Orthogonal.** In layout--orthogonal no edge path has `C`/`Q`, and every segment between consecutive path points is axis-aligned.
-- **Polyline.** In layout--polyline no edge path has `C`/`Q`, and at least one segment is diagonal.
-- **Algorithms.** layout--force and layout--tree each settle 8 nodes at distinct positions.
-- **Live.** Open `/?path=/story/layout--down` and choose `RIGHT` in `#control-direction`. `parse` moves right of `fetch` in `#storybook-preview-iframe`.
+- **Down.** Run `sb.mjs run layout`. In layout-elk--down, `parse` sits below `fetch` and at least one edge path has a `C` command.
+- **Right.** In layout-elk--right, `parse` sits right of `fetch`.
+- **Orthogonal.** In layout-elk--orthogonal no edge path has `C`/`Q`, and every segment between consecutive path points is axis-aligned.
+- **Polyline.** In layout-elk--polyline no edge path has `C`/`Q`, and at least one segment is diagonal.
+- **Algorithms.** layout-elk--force and layout-elk--tree each settle 8 nodes at distinct positions.
+- **Live.** Open `/?path=/story/layout-elk--down` and choose `RIGHT` in `#control-direction`. `parse` moves right of `fetch` in `#storybook-preview-iframe`.
 - **Node options.** In nodes--per-node-layout-options, `audit` has the same y as `response` and sits below `handler`, which sits below `auth`.
 - **Proof.** Per-step screenshots, plus `result.json`.
 

@@ -23,7 +23,7 @@ Preconditions:
 
 - Baseline preconditions from the README hold.
 
-- **Each story lays out.** Run `sb.mjs run graph-rendering`. Node and edge counts are layout--down 8/9, nodes--shapes 4/4, edges--labels 4/3, edges--markers 9/8, edges--styles 6/5, edges--self-loops 2/5, edges--clickable 6/5 and scale--large-graph 180/237. No two node boxes intersect, and every `path.react-flow__edge-path` is longer than 1px.
+- **Each story lays out.** Run `sb.mjs run graph-rendering`. Node and edge counts are layout-elk--down 8/9, nodes--shapes 4/4, edges--labels 4/3, edges--markers 9/8, edges--styles 6/5, edges--self-loops 2/5, edges--clickable 6/5 and scale--large-graph 180/237. No two node boxes intersect, and every `path.react-flow__edge-path` is longer than 1px.
 - **Fit view.** In edges--clickable every node box lies inside the 1280×860 viewport, and the graph spans more than half its width.
 - **Shapes.** nodes--shapes shows 2 `.node-round` (client, cache) and 2 `.node-rectangle` (api, db).
 - **Polygon shapes.** nodes--polygon-shapes lays out 9 nodes and 12 edges. Each of the 14 edge ends at `diamond`, `triangle` or `hexagon` lies within 1 flow pixel of the shape's outline, computed from the node's transform and size. Some ends lie inside the bounding box, which proves the clipping moved them.

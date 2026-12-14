@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { EdgeLabelKind, LayoutEdgeType } from "./edge";
 
 const LABEL_FONT = "10px system-ui, sans-serif";
 const LABEL_HEIGHT = 15;
@@ -45,4 +46,35 @@ export const measureCenterLabel = (label: ReactNode, withIcon: boolean) => {
 	return withIcon
 		? { ...size, width: size.width + CLICK_ICON_SIZE + ICON_GAP }
 		: size;
+};
+
+export const hasClickIcon = (data: LayoutEdgeType["data"]) =>
+	Boolean(data?.onClick) && data?.clickIcon !== null;
+
+export const getLabels = (edge: LayoutEdgeType) => {
+	const hasIcon = hasClickIcon(edge.data);
+	const labels: [
+		EdgeLabelKind,
+		ReactNode,
+		{ width: number; height: number },
+	][] = [];
+
+	if (edge.data?.startLabel != null) {
+		labels.push([
+			"start",
+			edge.data.startLabel,
+			measureLabel(edge.data.startLabel),
+		]);
+	}
+	if (edge.data?.endLabel != null) {
+		labels.push(["end", edge.data.endLabel, measureLabel(edge.data.endLabel)]);
+	}
+	if (edge.label != null || hasIcon) {
+		labels.push([
+			"center",
+			edge.label,
+			measureCenterLabel(edge.label, hasIcon),
+		]);
+	}
+	return labels;
 };

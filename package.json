@@ -69,6 +69,7 @@
 		"vitest-browser-react": "^2.3.0"
 	},
 	"dependencies": {
+		"@hpcc-js/wasm-graphviz": "^1.32.1",
 		"@xyflow/react": "^13.0.3",
 		"elkjs": "^0.12.2"
 	},

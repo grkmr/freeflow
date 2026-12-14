@@ -24,7 +24,7 @@ const JOURNEYS = path.join(
 	"..",
 	"journeys",
 );
-const PROBE_STORY = "layout--down";
+const PROBE_STORY = "layout-elk--down";
 const { flags, rest, port } = parseArgs(process.argv.slice(3));
 const command = process.argv[2];
 
