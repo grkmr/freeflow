@@ -60,6 +60,11 @@ export type CircleNode<
 
 export type FreeFlowNode = ShapeNode;
 
+export type NodeInput<N extends FreeFlowNode = FreeFlowNode> =
+	N extends FreeFlowNode
+		? Omit<N, "position"> & { position?: Position | undefined }
+		: never;
+
 export type GraphlayLayoutOptions = DeepPartial<GraphlayOptions> & {
 	preset?: GraphlayPreset | undefined;
 };

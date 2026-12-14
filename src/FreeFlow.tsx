@@ -10,12 +10,17 @@ import "@xyflow/react/dist/style.css";
 import { type ComponentProps, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
 import { useLayout } from "./hooks/useLayout";
-import type { EdgeType, FreeFlowNode, LayoutSettings } from "./types/FreeFlow";
+import type {
+	EdgeType,
+	FreeFlowNode,
+	LayoutSettings,
+	NodeInput,
+} from "./types/FreeFlow";
 
 type FreeFlowProps = {
 	edges: EdgeType[];
 	onLayoutError?: ((error: Error) => void) | undefined;
-	nodes: FreeFlowNode[];
+	nodes: NodeInput[];
 } & LayoutSettings &
 	Omit<
 		ComponentProps<typeof ReactFlow>,
@@ -30,6 +35,8 @@ type FreeFlowProps = {
 const EDGE_TYPES = {
 	layout: LayoutEdge,
 } as const satisfies EdgeTypes;
+
+const ORIGIN = { x: 0, y: 0 };
 
 const HANDLES: NodeHandle[] = [
 	{ type: "target", position: Position.Top, x: 0, y: 0 },
@@ -53,7 +60,12 @@ const InnerFlow = ({
 	);
 
 	const nodesWithHandles = useMemo(
-		() => nodes.map((node) => ({ ...node, handles: HANDLES })),
+		() =>
+			nodes.map((node): FreeFlowNode => ({
+				...node,
+				position: node.position ?? ORIGIN,
+				handles: HANDLES,
+			})),
 		[nodes],
 	);
 

@@ -3,7 +3,7 @@ import preview from "../.storybook/preview";
 import {
 	EDGE_MARKERS,
 	type EdgeType,
-	type FreeFlowNode,
+	type NodeInput,
 	type MarkerShape,
 } from "../src";
 import { EdgePopover, getAnchor, type OpenEdge } from "./EdgePopover";
@@ -156,7 +156,7 @@ const ClickableFlow = ({
 	nodes,
 	edges: base,
 }: {
-	nodes: FreeFlowNode[];
+	nodes: NodeInput[];
 	edges: StoryEdge[];
 }) => {
 	const [openEdge, setOpenEdge] = useState<OpenEdge>();
