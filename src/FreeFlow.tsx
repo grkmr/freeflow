@@ -20,6 +20,7 @@ import type {
 type FreeFlowProps = {
 	edges: EdgeType[];
 	onLayoutError?: ((error: Error) => void) | undefined;
+	onLayoutLoading?: ((loading: boolean) => void) | undefined;
 	nodes: NodeInput[];
 } & LayoutSettings &
 	Omit<
@@ -51,6 +52,7 @@ const InnerFlow = ({
 	fitView,
 	fitViewOptions,
 	onLayoutError,
+	onLayoutLoading,
 	children,
 	...props
 }: FreeFlowProps) => {
@@ -104,6 +106,7 @@ const InnerFlow = ({
 		fitViewAfterLayout: fitView,
 		fitViewOptions,
 		onLayoutError,
+		onLayoutLoading,
 	});
 
 	return (
