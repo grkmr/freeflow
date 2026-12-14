@@ -36,7 +36,7 @@ export const graph = (
 		}
 		return round.includes(id)
 			? { ...base, type: "round", data: { label: id, shape: "circle" } }
-			: { ...base, type: "rectangle", data: { label: id, shape: "rectangle" } };
+			: { ...base, type: "rectangle", data: { label: id } };
 	});
 	const edges = connections.map(([source, target, edge], index): StoryEdge => ({
 		id: `${source}-${target}-${index}`,

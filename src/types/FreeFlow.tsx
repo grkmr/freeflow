@@ -38,11 +38,15 @@ type NodeData = Record<string, unknown>;
 
 type NodeLayout = { layoutOptions?: Record<string, string> | undefined };
 
+type ShapeData<Shape extends NodeShape> = "rectangle" extends Shape
+	? { shape?: Shape | undefined }
+	: { shape: Shape };
+
 export type ShapeNode<
 	Shape extends NodeShape = NodeShape,
 	Data extends NodeData = NodeData,
 	Type extends string | undefined = string | undefined,
-> = Node<Data & { shape: Shape }, Type> & NodeLayout;
+> = Node<Data & ShapeData<Shape>, Type> & NodeLayout;
 
 export type RectangleNode<
 	Data extends NodeData = NodeData,
