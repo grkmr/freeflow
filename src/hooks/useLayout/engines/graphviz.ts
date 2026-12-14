@@ -72,13 +72,18 @@ export const graphvizLayout = async (
 		...laidOutEdges.map((edge) => {
 			const labels = getLabels(edge);
 			const arrow = `${names.get(edge.source)} -> ${names.get(edge.target)}`;
-			if (labels.length === 0) return `${arrow};`;
+			const edgeAttributes = edge.data?.layoutOptions ?? {};
+			if (labels.length === 0) {
+				return Object.keys(edgeAttributes).length === 0
+					? `${arrow};`
+					: `${arrow} [${attributes(edgeAttributes)}];`;
+			}
 			const center = labels.find(([kind]) => kind === "center")?.[2];
 			const reserved = labels.reduce(
 				(sum, [, , size]) => sum + size[rankAxis] + LABEL_GAP,
 				LABEL_GAP,
 			);
-			return `${arrow} [${attributes({ len: 1 + reserved / POINTS_PER_INCH })}, label=${sizedLabel({ width: 0, height: 0, ...center, [rankAxis]: reserved })}];`;
+			return `${arrow} [${attributes({ len: 1 + reserved / POINTS_PER_INCH, ...edgeAttributes })}, label=${sizedLabel({ width: 0, height: 0, ...center, [rankAxis]: reserved })}];`;
 		}),
 		"}",
 	].join("\n");

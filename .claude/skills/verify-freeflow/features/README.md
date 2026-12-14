@@ -33,6 +33,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Graphlay](./graphlay.md) covers `layoutEngine="graphlay"`: direction, orthogonal and diagonal routing, presets, center labels, shape outlines and per-node options.
 - [Layout errors](./layout-errors.md) covers an engine rejecting its options and the error reaching `onLayoutError`.
 - [Layout loading](./layout-loading.md) covers `onLayoutLoading`: true until a layout lands, false after, and false for an empty graph.
+- [Edge layout options](./edge-layout-options.md) covers an edge's `layoutOptions` reaching ELK, Graphviz and graphlay.
 - [Edge popover](./edge-popover.md) covers opening an edge's description from its label, line or the keyboard, closing it, and click icons.
 - [Edge labels](./edge-labels.md) covers center, start and end labels, their placement clear of nodes, and their accessible names.
 - [Canvas](./canvas.md) covers the empty default canvas and adding controls as children.

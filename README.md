@@ -93,16 +93,17 @@ Your node components don't need a `Handle`. React Flow draws no edges for a node
 
 ## Edges
 
-| Field                      | Description                                                                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`, `source`, `target`   | Like React Flow. Ids must be unique.                                                                                                         |
-| `label`                    | Label in the middle of the edge. A string or number label on an edge with `style.stroke` is filled with that color.                          |
-| `startLabel`, `endLabel`   | Labels at the source and target end.                                                                                                         |
-| `style`                    | SVG styles, e.g. `{ strokeWidth: 3 }` or `{ strokeDasharray: "6 4" }`.                                                                       |
-| `animated`                 | Moving dashes.                                                                                                                               |
-| `markerStart`, `markerEnd` | A marker shape: one of `EDGE_MARKERS.arrow`, `.arrowClosed`, `.circle`, `.diamond`, `.bar`, or your own. Drawn in the edge's `style.stroke`. |
-| `onClick`                  | `(edge, event) => void`. Makes the line, its labels and an icon clickable.                                                                   |
-| `clickIcon`                | Icon of clickable edges. An info icon by default, `null` hides it.                                                                           |
+| Field                      | Description                                                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `source`, `target`   | Like React Flow. Ids must be unique.                                                                                                                                                                  |
+| `label`                    | Label in the middle of the edge. A string or number label on an edge with `style.stroke` is filled with that color.                                                                                   |
+| `startLabel`, `endLabel`   | Labels at the source and target end.                                                                                                                                                                  |
+| `style`                    | SVG styles, e.g. `{ strokeWidth: 3 }` or `{ strokeDasharray: "6 4" }`.                                                                                                                                |
+| `animated`                 | Moving dashes.                                                                                                                                                                                        |
+| `markerStart`, `markerEnd` | A marker shape: one of `EDGE_MARKERS.arrow`, `.arrowClosed`, `.circle`, `.diamond`, `.bar`, or your own. Drawn in the edge's `style.stroke`.                                                          |
+| `onClick`                  | `(edge, event) => void`. Makes the line, its labels and an icon clickable.                                                                                                                            |
+| `clickIcon`                | Icon of clickable edges. An info icon by default, `null` hides it.                                                                                                                                    |
+| `layoutOptions`            | Options for the layout engine on this edge, as strings, like a node's `layoutOptions`: ELK edge options, Graphviz edge attributes, or graphlay edge fields such as `weight` or `reverse_for_ranking`. |
 
 Self-loops (`source === target`) are supported, also several on one node.
 
@@ -149,7 +150,7 @@ const layoutOptions = {
 <FreeFlow layoutOptions={layoutOptions} nodes={nodes} edges={edges} />;
 ```
 
-`elk.edgeRouting` can be `SPLINES`, `ORTHOGONAL` or `POLYLINE`. The `layered` algorithm also places the labels and makes room for them.
+`elk.edgeRouting` can be `SPLINES`, `ORTHOGONAL` or `POLYLINE`. Nodes and edges take their own ELK options in `layoutOptions`, such as `elk.layered.priority.direction` on an edge. The `layered` algorithm also places the labels and makes room for them.
 
 ### Graphviz
 
@@ -170,7 +171,7 @@ const layoutOptions = {
 />;
 ```
 
-A node's `layoutOptions` are Graphviz node attributes. `dot` makes room for the labels. The other layouts lengthen edges that carry labels, but they don't check labels against each other, so labels can still overlap.
+A node's `layoutOptions` are Graphviz node attributes, and an edge's are Graphviz edge attributes, such as `constraint: "false"`. `dot` makes room for the labels. The other layouts lengthen edges that carry labels, but they don't check labels against each other, so labels can still overlap.
 
 ### graphlay
 
@@ -192,7 +193,7 @@ const layoutOptions = {
 />;
 ```
 
-The default is `{ preset: "layered", direction: "topbottom" }`, because graphlay itself lays out left to right. A node's `layoutOptions` are graphlay node fields as strings, with nested fields joined by dots, such as `rank: "last"` or `"margin.top": "8"`. graphlay makes room for center labels. Start and end labels are placed along the edge.
+The default is `{ preset: "layered", direction: "topbottom" }`, because graphlay itself lays out left to right. A node's or edge's `layoutOptions` are graphlay node or edge fields as strings, with nested fields joined by dots, such as `rank: "last"` or `"margin.top": "8"`. graphlay makes room for center labels. Start and end labels are placed along the edge.
 
 ### Switching engines
 
