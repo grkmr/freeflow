@@ -225,6 +225,17 @@ const [loading, setLoading] = useState(true);
 </>;
 ```
 
+### Ranks
+
+To pin a node to the first or last layer, use the engine's own node option in `layoutOptions`:
+
+|             | ELK                                               | Graphviz      | graphlay        |
+| ----------- | ------------------------------------------------- | ------------- | --------------- |
+| first layer | `"elk.layered.layering.layerConstraint": "FIRST"` | `rank: "min"` | `rank: "first"` |
+| last layer  | `"elk.layered.layering.layerConstraint": "LAST"`  | `rank: "max"` | `rank: "last"`  |
+
+Graphviz has no rank attribute on nodes, only on subgraphs. So FreeFlow takes a node's `rank` option out of its attributes and puts all nodes with the same `rank` value in one subgraph `{ rank=…; … }`. The value is a Graphviz rank (`same`, `min`, `max`, `source` or `sink`), optionally followed by `:` and a group name. Nodes with `rank: "same:1"` share one rank, and nodes with `rank: "same:2"` share another.
+
 ### Layout errors
 
 A layout fails when an engine rejects its options, such as an unknown ELK algorithm or a graphlay `limits.max_nodes` below the node count. The nodes then keep their last positions. FreeFlow logs the error with `console.error`, or passes it to `onLayoutError` when you set one:

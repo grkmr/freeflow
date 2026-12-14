@@ -42,6 +42,15 @@ const attributes = (entries: Record<string, string | number>) =>
 const sizedLabel = ({ width, height }: { width: number; height: number }) =>
 	`<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="${Math.ceil(width)}" HEIGHT="${Math.ceil(height)}"></TD></TR></TABLE>>`;
 
+const rankGroups = (nodes: FreeFlowNode[]) => {
+	const groups = new Map<string, string[]>();
+	for (const { id, layoutOptions } of nodes) {
+		const rank = layoutOptions?.["rank"];
+		if (rank) groups.set(rank, [...(groups.get(rank) ?? []), id]);
+	}
+	return groups;
+};
+
 export const graphvizLayout = async (
 	nodes: Node[],
 	edges: LayoutEdgeType[],
@@ -61,13 +70,17 @@ export const graphvizLayout = async (
 		`graph [${attributes(graphAttributes)}];`,
 		`node [${attributes({ shape: "box", fixedsize: "true", label: "" })}];`,
 		`edge [${attributes({ dir: "none" })}];`,
-		...(nodes as FreeFlowNode[]).map(
-			({ id, measured, layoutOptions }) =>
-				`${names.get(id)} [${attributes({
-					width: (measured?.width ?? 0) / POINTS_PER_INCH,
-					height: (measured?.height ?? 0) / POINTS_PER_INCH,
-					...layoutOptions,
-				})}];`,
+		...(nodes as FreeFlowNode[]).map(({ id, measured, layoutOptions }) => {
+			const { rank: _rank, ...nodeAttributes } = layoutOptions ?? {};
+			return `${names.get(id)} [${attributes({
+				width: (measured?.width ?? 0) / POINTS_PER_INCH,
+				height: (measured?.height ?? 0) / POINTS_PER_INCH,
+				...nodeAttributes,
+			})}];`;
+		}),
+		...[...rankGroups(nodes as FreeFlowNode[])].map(
+			([rank, ids]) =>
+				`{ rank=${rank.split(":")[0]}; ${ids.map((id) => names.get(id)).join("; ")}; }`,
 		),
 		...laidOutEdges.map((edge) => {
 			const labels = getLabels(edge);
