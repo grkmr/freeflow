@@ -6,7 +6,7 @@ A user passes options an engine rejects. FreeFlow catches the failed layout and 
 
 - `layout-errors-elk` reports an unknown `elk.algorithm`.
 - `layout-errors-graphviz` reports an unknown Graphviz `layout`.
-- `layout-errors-graphlay` reports an unknown graphlay `direction`.
+- `layout-errors-graphlay` reports a graphlay limit, `limits.max_nodes` below the node count.
 
 ## How to get to it (user POV)
 

@@ -99,7 +99,7 @@ node .claude/skills/verify-freeflow/scripts/dump-paths.mjs /path/to/after.json
 cmp /path/to/before.json /path/to/after.json
 ```
 
-Run it twice on the same code first. The two files must match, or the comparison proves nothing.
+It skips stories tagged `layout-fails`, whose layouts fail on purpose. Run it twice on the same code first. The two files must match, or the comparison proves nothing.
 
 ## Cleanup
 

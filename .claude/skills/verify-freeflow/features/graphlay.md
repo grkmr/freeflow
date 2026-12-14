@@ -1,6 +1,6 @@
 # Graphlay
 
-A user sets `layoutEngine="graphlay"` on `<FreeFlow>` and passes graphlay options as `layoutOptions`, with nested fields joined by dots and `preset` picking the preset. Layers run top to bottom by default or left to right, edges are orthogonal or diagonal, every preset lays out without overlaps, center labels sit on their edge, edges end on circle and polygon outlines, and a node's own options such as `rank` are respected.
+A user sets `layoutEngine="graphlay"` on `<FreeFlow>` and passes typed graphlay options as `layoutOptions`, with `preset` picking the preset. Layers run top to bottom by default or left to right, edges are orthogonal or diagonal, every preset lays out without overlaps, center labels sit on their edge, edges end on circle and polygon outlines, and a node's own options such as `rank` are respected.
 
 ## Sub-features
 
@@ -8,7 +8,7 @@ A user sets `layoutEngine="graphlay"` on `<FreeFlow>` and passes graphlay option
 - `graphlay-label` centers a center label on its edge, at graphlay's label anchor.
 - `graphlay-outlines` ends edges on diamond and circle outlines, not on their boxes.
 - `graphlay-right` flows left to right with `direction: "leftright"`.
-- `graphlay-diagonal` draws some diagonal segments with `"routing.style": "diagonal"`.
+- `graphlay-diagonal` draws some diagonal segments with `routing: { style: "diagonal" }`.
 - `graphlay-presets` lays out with the `process_map` preset without overlaps.
 - `graphlay-node-options` applies a node's own `layoutOptions`, such as `rank: "last"`.
 

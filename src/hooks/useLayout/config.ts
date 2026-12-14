@@ -1,3 +1,5 @@
+import type { GraphlayLayoutOptions } from "../../types/FreeFlow";
+
 export const DEFAULT_LAYOUT_OPTIONS = {
 	elk: {
 		"elk.algorithm": "layered",
@@ -23,4 +25,8 @@ export const DEFAULT_LAYOUT_OPTIONS = {
 		preset: "layered",
 		direction: "topbottom",
 	},
-} as const satisfies Record<string, Record<string, string>>;
+} as const satisfies {
+	elk: Record<string, string>;
+	graphviz: Record<string, string>;
+	graphlay: GraphlayLayoutOptions;
+};

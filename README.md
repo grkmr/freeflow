@@ -175,14 +175,15 @@ A node's `layoutOptions` are Graphviz node attributes. `dot` makes room for the 
 
 ### graphlay
 
-Set `layoutEngine="graphlay"` to lay the graph out with [graphlay](https://aarkue.github.io/graphlay/), a deterministic layered engine. It runs as WebAssembly and is only loaded when you use it. Its `layoutOptions` are [graphlay options](https://aarkue.github.io/graphlay/docs/guide), with nested fields joined by dots, plus `preset` to pick the preset (`layered` by default):
+Set `layoutEngine="graphlay"` to lay the graph out with [graphlay](https://aarkue.github.io/graphlay/), a deterministic layered engine. It runs as WebAssembly and is only loaded when you use it. Its `layoutOptions` are typed [graphlay options](https://aarkue.github.io/graphlay/docs/guide), plus `preset` to pick the preset (`layered` by default):
 
 ```tsx
 const layoutOptions = {
 	preset: "process_map",
 	direction: "leftright",
-	"routing.style": "diagonal",
-};
+	routing: { style: "diagonal" },
+	spacing: { node_gap: 40 },
+} satisfies GraphlayLayoutOptions;
 
 <FreeFlow
 	layoutEngine="graphlay"
@@ -192,11 +193,28 @@ const layoutOptions = {
 />;
 ```
 
-`true`, `false` and numbers are passed as such. The default is `direction: "topbottom"`, because graphlay itself lays out left to right. A node's `layoutOptions` are graphlay node fields, such as `rank: "last"`. graphlay makes room for center labels. Start and end labels are placed along the edge.
+The default is `{ preset: "layered", direction: "topbottom" }`, because graphlay itself lays out left to right. A node's `layoutOptions` are graphlay node fields as strings, with nested fields joined by dots, such as `rank: "last"` or `"margin.top": "8"`. graphlay makes room for center labels. Start and end labels are placed along the edge.
+
+### Switching engines
+
+Each engine takes its own `layoutOptions`, so keep an engine and its options together as `LayoutSettings` and spread them:
+
+```tsx
+const SETTINGS = {
+	elk: { layoutEngine: "elk", layoutOptions: { "elk.direction": "RIGHT" } },
+	graphviz: { layoutEngine: "graphviz", layoutOptions: { rankdir: "LR" } },
+	graphlay: {
+		layoutEngine: "graphlay",
+		layoutOptions: { direction: "leftright" },
+	},
+} satisfies Record<LayoutEngine, LayoutSettings>;
+
+<FreeFlow {...SETTINGS[engine]} nodes={nodes} edges={edges} />;
+```
 
 ### Layout errors
 
-A layout fails when an engine rejects its options, such as an unknown ELK algorithm or a graphlay `direction` it doesn't know. The nodes then keep their last positions. FreeFlow logs the error with `console.error`, or passes it to `onLayoutError` when you set one:
+A layout fails when an engine rejects its options, such as an unknown ELK algorithm or a graphlay `limits.max_nodes` below the node count. The nodes then keep their last positions. FreeFlow logs the error with `console.error`, or passes it to `onLayoutError` when you set one:
 
 ```tsx
 const [error, setError] = useState<Error>();

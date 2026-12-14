@@ -1,4 +1,9 @@
 import type { Node } from "@xyflow/react";
+import type {
+	DeepPartial,
+	LayoutOptions as GraphlayOptions,
+	Preset as GraphlayPreset,
+} from "graphlay";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import type { MarkerShape } from "../edges/markers";
 
@@ -50,3 +55,21 @@ export type CircleNode<
 > = ShapeNode<"circle", Data, Type>;
 
 export type FreeFlowNode = ShapeNode;
+
+export type GraphlayLayoutOptions = DeepPartial<GraphlayOptions> & {
+	preset?: GraphlayPreset | undefined;
+};
+
+export type LayoutSettings =
+	| {
+			layoutEngine?: "elk" | undefined;
+			layoutOptions?: Record<string, string> | undefined;
+	  }
+	| {
+			layoutEngine: "graphviz";
+			layoutOptions?: Record<string, string> | undefined;
+	  }
+	| {
+			layoutEngine: "graphlay";
+			layoutOptions?: GraphlayLayoutOptions | undefined;
+	  };

@@ -6,6 +6,8 @@ export type {
 	CircleNode,
 	EdgeType,
 	FreeFlowNode,
+	GraphlayLayoutOptions,
+	LayoutSettings,
 	NodeShape,
 	RectangleNode,
 	ShapeNode,

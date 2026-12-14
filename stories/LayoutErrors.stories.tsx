@@ -1,6 +1,6 @@
 import { useState } from "react";
 import preview from "../.storybook/preview";
-import type { LayoutEngine } from "../src";
+import type { LayoutEngine, LayoutSettings } from "../src";
 import { Flow, graph } from "./flow";
 
 const { nodes, edges } = graph([
@@ -8,11 +8,20 @@ const { nodes, edges } = graph([
 	["parse", "store"],
 ]);
 
-const INVALID_OPTIONS: Record<LayoutEngine, Record<string, string>> = {
-	elk: { "elk.algorithm": "no-such-algorithm" },
-	graphviz: { layout: "no-such-layout" },
-	graphlay: { direction: "down" },
-};
+const INVALID_SETTINGS = {
+	elk: {
+		layoutEngine: "elk",
+		layoutOptions: { "elk.algorithm": "no-such-algorithm" },
+	},
+	graphviz: {
+		layoutEngine: "graphviz",
+		layoutOptions: { layout: "no-such-layout" },
+	},
+	graphlay: {
+		layoutEngine: "graphlay",
+		layoutOptions: { limits: { max_nodes: 1 } },
+	},
+} satisfies Record<LayoutEngine, LayoutSettings>;
 
 const ErrorFlow = ({ engine }: { engine: LayoutEngine }) => {
 	const [error, setError] = useState<Error>();
@@ -26,8 +35,7 @@ const ErrorFlow = ({ engine }: { engine: LayoutEngine }) => {
 			<Flow
 				nodes={nodes}
 				edges={edges}
-				layoutEngine={engine}
-				layoutOptions={INVALID_OPTIONS[engine]}
+				{...INVALID_SETTINGS[engine]}
 				onLayoutError={setError}
 			/>
 		</>
@@ -37,6 +45,7 @@ const ErrorFlow = ({ engine }: { engine: LayoutEngine }) => {
 const meta = preview.meta({
 	title: "Layout/Errors",
 	component: ErrorFlow,
+	tags: ["layout-fails"],
 	argTypes: {
 		engine: { control: "select", options: ["elk", "graphviz", "graphlay"] },
 	},
