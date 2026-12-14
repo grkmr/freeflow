@@ -74,7 +74,7 @@ export const App = () => (
 );
 ```
 
-Positions are set by the layout, so `{ x: 0, y: 0 }` is fine. Define `nodeTypes` and `layoutOptions` outside your component, and keep `edges` stable (e.g. with `useMemo`): a new object on every render starts a new layout. Changing `nodes` or `edges` lays the graph out again, so you can add, remove or change them without remounting.
+Positions are set by the layout, so `{ x: 0, y: 0 }` is fine. Define `nodeTypes` outside your component, and keep `nodes` and `edges` stable (e.g. with `useMemo`): a new array on every render starts a new layout. `layoutOptions` are compared by value, so writing them inline is fine. Changing `nodes` or `edges` lays the graph out again, so you can add, remove or change them without remounting.
 
 ## Nodes
 

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import preview from "../.storybook/preview";
 import { Flow, graph } from "./flow";
 
@@ -55,3 +55,27 @@ export const Orthogonal = meta.story({ args: { edgeRouting: "ORTHOGONAL" } });
 export const Polyline = meta.story({ args: { edgeRouting: "POLYLINE" } });
 export const Force = meta.story({ args: { algorithm: "force" } });
 export const Tree = meta.story({ args: { algorithm: "mrtree" } });
+
+const InlineOptionsFlow = () => {
+	const [renders, setRenders] = useState(0);
+	return (
+		<>
+			<button
+				type="button"
+				className="rerender"
+				onClick={() => setRenders((count) => count + 1)}
+			>
+				Re-render ({renders})
+			</button>
+			<Flow
+				nodes={nodes}
+				edges={edges}
+				layoutOptions={{ "elk.direction": "RIGHT" }}
+			/>
+		</>
+	);
+};
+
+export const InlineOptions = meta.story({
+	render: () => <InlineOptionsFlow />,
+});

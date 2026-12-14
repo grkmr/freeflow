@@ -4,7 +4,7 @@ import {
 	useNodesInitialized,
 	useReactFlow,
 } from "@xyflow/react";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 import type { LayoutEdgeType } from "../../edges/edge";
 import type { LayoutSettings } from "../../types/FreeFlow";
 import { clipEdgesToShapes } from "./clipToShape";
@@ -65,6 +65,12 @@ export const useLayout = ({
 	const { getNodes, setNodes, setEdges, fitView: fitViewport } = useReactFlow();
 	const nodesInitialized = useNodesInitialized();
 
+	const layoutKey = JSON.stringify(layout);
+	const stableLayout = useMemo(
+		() => JSON.parse(layoutKey) as LayoutSettings,
+		[layoutKey],
+	);
+
 	const onLayout = useEffectEvent(() => {
 		if (fitViewAfterLayout) fitViewport(fitViewOptions);
 	});
@@ -95,7 +101,7 @@ export const useLayout = ({
 
 		let cancelled = false;
 
-		runLayout(merged, edges, layout).then(
+		runLayout(merged, edges, stableLayout).then(
 			(result) => {
 				if (cancelled) return;
 				setNodes(result.nodes);
@@ -110,5 +116,13 @@ export const useLayout = ({
 		return () => {
 			cancelled = true;
 		};
-	}, [nodesInitialized, layout, nodes, edges, getNodes, setNodes, setEdges]);
+	}, [
+		nodesInitialized,
+		stableLayout,
+		nodes,
+		edges,
+		getNodes,
+		setNodes,
+		setEdges,
+	]);
 };
