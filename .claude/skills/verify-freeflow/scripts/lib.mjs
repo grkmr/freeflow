@@ -143,7 +143,7 @@ export const boxOf = async (locator) => {
 };
 
 export const parsePath = (d) => {
-	const commands = d.match(/[A-Za-z]/g) ?? [];
+	const commands = d.match(/[A-DF-Za-df-z]/g) ?? [];
 	const unsupported = commands.filter((c) => !"MLCQ".includes(c));
 	if (unsupported.length)
 		throw new Error(
