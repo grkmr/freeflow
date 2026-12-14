@@ -1,9 +1,12 @@
 import type { Node } from "@xyflow/react";
-import type { LayoutRequest, Preset } from "graphlay";
+import type { LayoutRequest } from "graphlay";
 import type { LayoutEdgeType } from "../../../edges/edge";
 import { hasClickIcon, measureCenterLabel } from "../../../edges/labels";
 import { lines } from "../../../edges/paths";
-import type { FreeFlowNode } from "../../../types/FreeFlow";
+import type {
+	FreeFlowNode,
+	GraphlayLayoutOptions,
+} from "../../../types/FreeFlow";
 
 type OptionTree = { [key: string]: OptionValue };
 type OptionValue = string | number | boolean | OptionTree;
@@ -39,10 +42,9 @@ const centerLabelSize = (edge: LayoutEdgeType) => {
 export const graphlayLayout = async (
 	nodes: Node[],
 	edges: LayoutEdgeType[],
-	layoutOptions: Record<string, string> = {},
+	{ preset = "layered", ...options }: GraphlayLayoutOptions,
 ) => {
 	const { layout } = await import("graphlay");
-	const { preset = "layered", ...options } = layoutOptions;
 
 	const indices = new Map(nodes.map(({ id }, index) => [id, index]));
 	const laidOutEdges = edges.filter(
@@ -53,8 +55,8 @@ export const graphlayLayout = async (
 	);
 
 	const request = {
-		preset: preset as Preset,
-		options: toOptionTree(options),
+		preset,
+		options,
 		graph: {
 			nodes: (nodes as FreeFlowNode[]).map(
 				({ id, measured, data, layoutOptions }) => ({

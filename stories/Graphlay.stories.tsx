@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import preview from "../.storybook/preview";
+import type { GraphlayLayoutOptions } from "../src";
 import { Flow, graph } from "./flow";
 
 const { nodes, edges } = graph(
@@ -26,7 +27,11 @@ type GraphlayArgs = {
 
 const GraphlayFlow = ({ preset, direction, routing }: GraphlayArgs) => {
 	const layoutOptions = useMemo(
-		() => ({ preset, direction, "routing.style": routing }),
+		(): GraphlayLayoutOptions => ({
+			preset,
+			direction,
+			routing: { style: routing },
+		}),
 		[preset, direction, routing],
 	);
 	return (

@@ -3,7 +3,7 @@ import { storyUrl } from "../scripts/lib.mjs";
 const CASES = [
 	["layout-errors--elk", /no-such-algorithm/],
 	["layout-errors--graphviz", /Layout was not done/],
-	["layout-errors--graphlay", /unknown variant `down`/],
+	["layout-errors--graphlay", /too many nodes: 3, limit is 1/],
 ];
 
 export default async ({ page, port, step, expect }) => {

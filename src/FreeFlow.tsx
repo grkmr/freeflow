@@ -9,25 +9,23 @@ import styles from "./FreeFlow.module.css";
 import "@xyflow/react/dist/style.css";
 import { type ComponentProps, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
-import { type LayoutEngine, useLayout } from "./hooks/useLayout";
-import { DEFAULT_LAYOUT_OPTIONS } from "./hooks/useLayout/config";
-import type { EdgeType, FreeFlowNode } from "./types/FreeFlow";
+import { useLayout } from "./hooks/useLayout";
+import type { EdgeType, FreeFlowNode, LayoutSettings } from "./types/FreeFlow";
 
 type FreeFlowProps = {
 	edges: EdgeType[];
-	layoutEngine?: LayoutEngine | undefined;
-	layoutOptions?: Record<string, string> | undefined;
 	onLayoutError?: ((error: Error) => void) | undefined;
 	nodes: FreeFlowNode[];
-} & Omit<
-	ComponentProps<typeof ReactFlow>,
-	| "edges"
-	| "defaultEdges"
-	| "nodes"
-	| "defaultNodes"
-	| "nodesDraggable"
-	| "edgeTypes"
->;
+} & LayoutSettings &
+	Omit<
+		ComponentProps<typeof ReactFlow>,
+		| "edges"
+		| "defaultEdges"
+		| "nodes"
+		| "defaultNodes"
+		| "nodesDraggable"
+		| "edgeTypes"
+	>;
 
 const EDGE_TYPES = {
 	layout: LayoutEdge,
@@ -40,8 +38,8 @@ const HANDLES: NodeHandle[] = [
 
 const InnerFlow = ({
 	edges,
-	layoutEngine = "elk",
-	layoutOptions = DEFAULT_LAYOUT_OPTIONS[layoutEngine],
+	layoutEngine,
+	layoutOptions,
 	nodes,
 	fitView,
 	fitViewOptions,
@@ -49,6 +47,11 @@ const InnerFlow = ({
 	children,
 	...props
 }: FreeFlowProps) => {
+	const layout = useMemo(
+		() => ({ layoutEngine, layoutOptions }) as LayoutSettings,
+		[layoutEngine, layoutOptions],
+	);
+
 	const nodesWithHandles = useMemo(
 		() => nodes.map((node) => ({ ...node, handles: HANDLES })),
 		[nodes],
@@ -83,10 +86,9 @@ const InnerFlow = ({
 	);
 
 	useLayout({
-		engine: layoutEngine,
+		layout,
 		nodes: nodesWithHandles,
 		edges: layoutEdges,
-		layoutOptions,
 		fitViewAfterLayout: fitView,
 		fitViewOptions,
 		onLayoutError,

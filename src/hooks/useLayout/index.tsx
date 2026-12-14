@@ -6,24 +6,46 @@ import {
 } from "@xyflow/react";
 import { useEffect, useEffectEvent } from "react";
 import type { LayoutEdgeType } from "../../edges/edge";
+import type { LayoutSettings } from "../../types/FreeFlow";
 import { clipEdgesToShapes } from "./clipToShape";
+import { DEFAULT_LAYOUT_OPTIONS } from "./config";
 import { elkLayout } from "./engines/elk";
 import { graphlayLayout } from "./engines/graphlay";
 import { graphvizLayout } from "./engines/graphviz";
 
-const LAYOUT_ENGINE_MAP = {
-	elk: elkLayout,
-	graphviz: graphvizLayout,
-	graphlay: graphlayLayout,
+export type LayoutEngine = NonNullable<LayoutSettings["layoutEngine"]>;
+
+const runLayout = (
+	nodes: Node[],
+	edges: LayoutEdgeType[],
+	layout: LayoutSettings,
+) => {
+	switch (layout.layoutEngine) {
+		case "graphviz":
+			return graphvizLayout(
+				nodes,
+				edges,
+				layout.layoutOptions ?? DEFAULT_LAYOUT_OPTIONS.graphviz,
+			);
+		case "graphlay":
+			return graphlayLayout(
+				nodes,
+				edges,
+				layout.layoutOptions ?? DEFAULT_LAYOUT_OPTIONS.graphlay,
+			);
+		default:
+			return elkLayout(
+				nodes,
+				edges,
+				layout.layoutOptions ?? DEFAULT_LAYOUT_OPTIONS.elk,
+			);
+	}
 };
 
-export type LayoutEngine = keyof typeof LAYOUT_ENGINE_MAP;
-
 type UseLayoutProps = {
-	engine: LayoutEngine;
+	layout: LayoutSettings;
 	nodes: Node[];
 	edges: LayoutEdgeType[];
-	layoutOptions?: Record<string, string> | undefined;
 	fitViewAfterLayout?: boolean | undefined;
 	fitViewOptions?: FitViewOptions | undefined;
 	onLayoutError?: ((error: Error) => void) | undefined;
@@ -33,18 +55,15 @@ const toError = (error: unknown) =>
 	error instanceof Error ? error : new Error(String(error));
 
 export const useLayout = ({
-	engine,
+	layout,
 	nodes,
 	edges,
-	layoutOptions,
 	fitViewAfterLayout,
 	fitViewOptions,
 	onLayoutError = console.error,
 }: UseLayoutProps) => {
 	const { getNodes, setNodes, setEdges, fitView: fitViewport } = useReactFlow();
 	const nodesInitialized = useNodesInitialized();
-
-	const layoutFunction = LAYOUT_ENGINE_MAP[engine];
 
 	const onLayout = useEffectEvent(() => {
 		if (fitViewAfterLayout) fitViewport(fitViewOptions);
@@ -76,7 +95,7 @@ export const useLayout = ({
 
 		let cancelled = false;
 
-		layoutFunction(merged, edges, layoutOptions).then(
+		runLayout(merged, edges, layout).then(
 			(result) => {
 				if (cancelled) return;
 				setNodes(result.nodes);
@@ -91,14 +110,5 @@ export const useLayout = ({
 		return () => {
 			cancelled = true;
 		};
-	}, [
-		nodesInitialized,
-		layoutFunction,
-		nodes,
-		edges,
-		layoutOptions,
-		getNodes,
-		setNodes,
-		setEdges,
-	]);
+	}, [nodesInitialized, layout, nodes, edges, getNodes, setNodes, setEdges]);
 };
