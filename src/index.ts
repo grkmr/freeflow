@@ -8,6 +8,7 @@ export type {
 	FreeFlowNode,
 	GraphlayLayoutOptions,
 	LayoutSettings,
+	NodeInput,
 	NodeShape,
 	RectangleNode,
 	ShapeNode,
