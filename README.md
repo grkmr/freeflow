@@ -194,6 +194,22 @@ const layoutOptions = {
 
 `true`, `false` and numbers are passed as such. The default is `direction: "topbottom"`, because graphlay itself lays out left to right. A node's `layoutOptions` are graphlay node fields, such as `rank: "last"`. graphlay makes room for center labels. Start and end labels are placed along the edge.
 
+### Layout errors
+
+A layout fails when an engine rejects its options, such as an unknown ELK algorithm or a graphlay `direction` it doesn't know. The nodes then keep their last positions. FreeFlow logs the error with `console.error`, or passes it to `onLayoutError` when you set one:
+
+```tsx
+const [error, setError] = useState<Error>();
+
+<FreeFlow
+	layoutEngine="graphlay"
+	layoutOptions={layoutOptions}
+	onLayoutError={setError}
+	nodes={nodes}
+	edges={edges}
+/>;
+```
+
 All other React Flow props, like `onMoveStart` or `minZoom`, are passed through.
 
 ## Canvas

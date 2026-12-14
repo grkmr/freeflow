@@ -31,6 +31,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Layout](./layout.md) covers algorithms, direction, edge routing, live option changes and per-node layout options.
 - [Graphviz](./graphviz.md) covers `layoutEngine="graphviz"`: dot directions and edge routing, other Graphviz engines, labels and live option changes.
 - [Graphlay](./graphlay.md) covers `layoutEngine="graphlay"`: direction, orthogonal and diagonal routing, presets, center labels, shape outlines and per-node options.
+- [Layout errors](./layout-errors.md) covers an engine rejecting its options and the error reaching `onLayoutError`.
 - [Edge popover](./edge-popover.md) covers opening an edge's description from its label, line or the keyboard, closing it, and click icons.
 - [Edge labels](./edge-labels.md) covers center, start and end labels, their placement clear of nodes, and their accessible names.
 - [Canvas](./canvas.md) covers the empty default canvas and adding controls as children.

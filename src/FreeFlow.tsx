@@ -17,6 +17,7 @@ type FreeFlowProps = {
 	edges: EdgeType[];
 	layoutEngine?: LayoutEngine | undefined;
 	layoutOptions?: Record<string, string> | undefined;
+	onLayoutError?: ((error: Error) => void) | undefined;
 	nodes: FreeFlowNode[];
 } & Omit<
 	ComponentProps<typeof ReactFlow>,
@@ -44,6 +45,7 @@ const InnerFlow = ({
 	nodes,
 	fitView,
 	fitViewOptions,
+	onLayoutError,
 	children,
 	...props
 }: FreeFlowProps) => {
@@ -87,6 +89,7 @@ const InnerFlow = ({
 		layoutOptions,
 		fitViewAfterLayout: fitView,
 		fitViewOptions,
+		onLayoutError,
 	});
 
 	return (
