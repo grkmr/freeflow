@@ -10,6 +10,7 @@ A user passes ELK `layoutOptions` to `<FreeFlow>` (and optionally per node) and 
 - `layout-polyline` routes edges as straight segments, some diagonal.
 - `layout-algorithms` lays out with `force` and `mrtree` without overlaps.
 - `layout-live` re-lays out when options change, here through the Controls panel.
+- `layout-inline-options` keeps inline `layoutOptions` from starting a new layout on every render, so a panned view stays put.
 - `layout-node-options` applies a node's own `layoutOptions`, such as `layerConstraint: LAST`.
 
 ## How to get to it (user POV)
@@ -32,6 +33,7 @@ Preconditions:
 - **Algorithms.** layout-elk--force and layout-elk--tree each settle 8 nodes at distinct positions.
 - **Live.** Open `/?path=/story/layout-elk--down` and choose `RIGHT` in `#control-direction`. `parse` moves right of `fetch` in `#storybook-preview-iframe`.
 - **Node options.** In nodes--per-node-layout-options, `audit` has the same y as `response` and sits below `handler`, which sits below `auth`.
+- **Inline options.** Run `sb.mjs run inline-options`. In layout-elk--inline-options, pan the canvas and click Re-render twice. The viewport transform does not change.
 - **Proof.** Per-step screenshots, plus `result.json`.
 
 ## Gotchas
