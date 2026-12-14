@@ -45,6 +45,7 @@ const ErrorFlow = ({ engine }: { engine: LayoutEngine }) => {
 const meta = preview.meta({
 	title: "Layout/Errors",
 	component: ErrorFlow,
+	tags: ["layout-fails"],
 	argTypes: {
 		engine: { control: "select", options: ["elk", "graphviz", "graphlay"] },
 	},
