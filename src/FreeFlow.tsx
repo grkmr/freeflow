@@ -71,35 +71,39 @@ const InnerFlow = ({
 		[nodes],
 	);
 
-	const layoutEdges: LayoutEdgeType[] = useMemo(
-		() =>
-			edges.map((original) => {
-				const {
+	const layoutEdges: LayoutEdgeType[] = useMemo(() => {
+		const loopCounts = new Map<string, number>();
+		return edges.map((original) => {
+			const {
+				startLabel,
+				endLabel,
+				onClick,
+				clickIcon,
+				markerStart,
+				markerEnd,
+				layoutOptions,
+				...edge
+			} = original;
+			const loopIndex =
+				edge.source === edge.target ? (loopCounts.get(edge.source) ?? 0) : 0;
+			if (edge.source === edge.target)
+				loopCounts.set(edge.source, loopIndex + 1);
+			return {
+				...edge,
+				type: "layout",
+				data: {
 					startLabel,
 					endLabel,
-					onClick,
-					clickIcon,
 					markerStart,
 					markerEnd,
+					onClick: onClick && ((event) => onClick(original, event)),
+					clickIcon,
 					layoutOptions,
-					...edge
-				} = original;
-				return {
-					...edge,
-					type: "layout",
-					data: {
-						startLabel,
-						endLabel,
-						markerStart,
-						markerEnd,
-						onClick: onClick && ((event) => onClick(original, event)),
-						clickIcon,
-						layoutOptions,
-					},
-				} satisfies LayoutEdgeType;
-			}),
-		[edges],
-	);
+					loopIndex,
+				},
+			} satisfies LayoutEdgeType;
+		});
+	}, [edges]);
 
 	useLayout({
 		layout,
