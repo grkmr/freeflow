@@ -9,6 +9,7 @@ Edges show a center `label`, a `startLabel` near the source and an `endLabel` ne
 - `labels-clear` keeps every label off every node.
 - `labels-a11y` gives every clickable label button a non-empty accessible name.
 - `labels-fill` fills a text center label with its edge's `style.stroke`, with white text.
+- `labels-selected` keeps a selected edge's labels above its line. React Flow lifts a selected edge to `z-index: 1000`, and its labels follow. Run `sb.mjs run selected-edge-labels`: after a click on an edge's line, the element at each label's center is the label itself.
 
 ## How to get to it (user POV)
 

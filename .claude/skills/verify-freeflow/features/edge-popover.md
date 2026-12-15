@@ -32,7 +32,7 @@ Preconditions:
 - **Label click.** Run `sb.mjs run edge-popover`. Clicking `button "pay"` opens `dialog "checkout to payment"` with "Charges the card via the payment service." next to the label and focused.
 - **Escape.** Escape detaches it.
 - **Line click.** Clicking 20% along `path.react-flow__edge-interaction` of `group "Edge from checkout to receipt"` opens `dialog "checkout to receipt"`.
-- **Single.** Clicking `pay` while that is open leaves exactly one dialog.
+- **Single.** Clicking `book` while that is open leaves exactly one dialog, `dialog "payment to ledger"`.
 - **Outside and pan.** An empty-canvas click closes it, and so does a 120px canvas drag.
 - **Keyboard.** Focusing `pay` and pressing Enter opens it next to the label.
 - **Click icons.** `button "on risk"` opens `dialog "payment to fraud"`. `button "book"` contains no `svg` and opens `dialog "payment to ledger"`.
@@ -43,3 +43,4 @@ Preconditions:
 - The empty canvas point is computed from live node boxes and labels. Fixed coordinates break whenever fitView zooms differently.
 - The keyboard step uses `locator.focus()` instead of tabbing. The Enter press is still real input.
 - The `checkout → receipt` label button has no accessible name (see [Edge labels](./edge-labels.md)), so reach it through the line, not by role and name.
+- The `checkout to receipt` popover opens over the `pay` and `submit` labels. A click on them is caught by the dialog, so the second-popover step clicks `book`, which stays clear.
