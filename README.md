@@ -5,7 +5,7 @@ React Flow graphs that lay themselves out. FreeFlow positions your nodes and rou
 ## Install
 
 ```bash
-pnpm add @grkmr/freeflow react react-dom
+pnpm add @grkmr/freeflow @xyflow/react react react-dom
 ```
 
 Import the styles once, e.g. next to where you use FreeFlow. They include React Flow's styles:
