@@ -6,7 +6,6 @@ import {
 	ReactFlowProvider,
 } from "@xyflow/react";
 import styles from "./FreeFlow.module.css";
-import "@xyflow/react/dist/style.css";
 import { type ComponentProps, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
 import { useLayout } from "./hooks/useLayout";
