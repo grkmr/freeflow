@@ -49,7 +49,7 @@ export const elkLayout = async (
 			}),
 			labels: getLabels(edge).map(([kind, label, size]) => ({
 				id: labelId(edge.id, kind),
-				text: typeof label === "string" ? label : kind,
+				text: typeof label === "string" && label !== "" ? label : kind,
 				...size,
 				layoutOptions: {
 					"elk.edgeLabels.placement": LABEL_PLACEMENTS[kind],

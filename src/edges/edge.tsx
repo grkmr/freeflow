@@ -5,7 +5,6 @@ import {
 	type EdgeProps,
 	Position as HandlePosition,
 	type InternalNode,
-	useEdgesStore,
 	useInternalNode,
 } from "@xyflow/react";
 import { type MouseEvent, type ReactNode, useId } from "react";
@@ -38,6 +37,7 @@ export type LayoutEdgeType = Edge<
 		markerStart?: MarkerShape | undefined;
 		markerEnd?: MarkerShape | undefined;
 		layoutOptions?: Record<string, string> | undefined;
+		loopIndex?: number | undefined;
 	},
 	"layout"
 >;
@@ -177,23 +177,10 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 	const markerId = useId();
 	const sourceNode = useInternalNode(props.source);
 	const targetNode = useInternalNode(props.target);
-	const isSelfLoop = props.source === props.target;
-
-	const loopIndex = useEdgesStore((state) =>
-		isSelfLoop
-			? state.edges
-					.filter(
-						({ source, target }) =>
-							source === props.source && target === props.source,
-					)
-					.findIndex(({ id }) => id === props.id)
-			: 0,
-	);
-
 	const route =
 		data?.route ??
-		(isSelfLoop && sourceNode
-			? getSelfLoopRoute(sourceNode, Math.max(0, loopIndex))
+		(props.source === props.target && sourceNode
+			? getSelfLoopRoute(sourceNode, data?.loopIndex ?? 0)
 			: getHandleRoute(props));
 
 	const edgePath = toSvgPath(route);
