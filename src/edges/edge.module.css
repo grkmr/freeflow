@@ -14,6 +14,10 @@
 	gap: 3px;
 }
 
+.aboveElevatedEdge {
+	z-index: 1001;
+}
+
 .clickable {
 	border: none;
 	margin: 0;

@@ -97,21 +97,23 @@ export default async ({ page, port, step, expect }) => {
 		},
 	);
 
+	const ledger = dialog("payment", "ledger");
+
 	await step(
-		"click 'pay' while another popover is open: only the new one stays",
+		"click 'book' while another popover is open: only the new one stays",
 		async () => {
-			await pay.click();
-			await payDialog.waitFor();
+			await labels.getByRole("button", { name: "book" }).click();
+			await ledger.waitFor();
 			const n = await dialogs.count();
 			expect(n === 1, `${n} dialogs open`);
-			return "only 'checkout to payment' is open";
+			return "only 'payment to ledger' is open";
 		},
 	);
 
 	await step("click empty canvas: popover closes", async () => {
 		const p = await emptyPoint();
 		await page.mouse.click(p.x, p.y);
-		await gone(payDialog);
+		await gone(ledger);
 		return `clicked empty pane at ${p.x},${p.y}`;
 	});
 
@@ -170,7 +172,6 @@ export default async ({ page, port, step, expect }) => {
 				"'book' label shows an icon",
 			);
 			await book.click();
-			const ledger = dialog("payment", "ledger");
 			await ledger.waitFor();
 			await page.keyboard.press("Escape");
 			await gone(ledger);

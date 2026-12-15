@@ -140,17 +140,19 @@ const EdgeLabel = ({
 	y,
 	onClick,
 	fill,
+	selected,
 	children,
 }: Position & {
 	onClick?: ((event: MouseEvent<Element>) => void) | undefined;
 	fill?: string | undefined;
+	selected: boolean | undefined;
 	children: ReactNode;
 }) => {
 	const style = {
 		transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
 		...(fill && { "--freeflow-label-fill": fill }),
 	};
-	const className = `nodrag nopan ${styles["label"]} ${fill ? styles["filled"] : ""}`;
+	const className = `nodrag nopan ${styles["label"]} ${fill ? styles["filled"] : ""} ${selected ? styles["aboveElevatedEdge"] : ""}`;
 
 	return onClick ? (
 		<button
@@ -287,6 +289,7 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 							{...labelAt("center", label, length / 2)}
 							fill={isText(label) ? style?.stroke : undefined}
 							onClick={onClick}
+							selected={props.selected}
 						>
 							{label}
 							{icon != null && <span className={styles["icon"]}>{icon}</span>}
@@ -296,6 +299,7 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 						<EdgeLabel
 							{...labelAt("start", startLabel, endDistance)}
 							onClick={onClick}
+							selected={props.selected}
 						>
 							{startLabel}
 						</EdgeLabel>
@@ -304,6 +308,7 @@ export const LayoutEdge = ({ data, ...props }: EdgeProps<LayoutEdgeType>) => {
 						<EdgeLabel
 							{...labelAt("end", endLabel, length - endDistance)}
 							onClick={onClick}
+							selected={props.selected}
 						>
 							{endLabel}
 						</EdgeLabel>
