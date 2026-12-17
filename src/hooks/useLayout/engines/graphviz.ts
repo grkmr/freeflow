@@ -15,7 +15,7 @@ type GraphvizJson = {
 	bb: string;
 	objects?: { name: string; pos?: string }[];
 	edges?: {
-		_gvid: number;
+		id?: string;
 		pos?: string;
 		lp?: string;
 	}[];
@@ -64,6 +64,9 @@ export const graphvizLayout = async (
 	const laidOutEdges = edges.filter(
 		({ source, target }) => names.has(source) && names.has(target),
 	);
+	const edgesByGraphvizId = new Map(
+		laidOutEdges.map((edge, index) => [`e${index}`, edge]),
+	);
 
 	const dot = [
 		"digraph {",
@@ -82,14 +85,12 @@ export const graphvizLayout = async (
 			([rank, ids]) =>
 				`{ rank=${rank.split(":")[0]}; ${ids.map((id) => names.get(id)).join("; ")}; }`,
 		),
-		...laidOutEdges.map((edge) => {
+		...[...edgesByGraphvizId].map(([id, edge]) => {
 			const labels = getLabels(edge);
 			const arrow = `${names.get(edge.source)} -> ${names.get(edge.target)}`;
-			const edgeAttributes = edge.data?.layoutOptions ?? {};
+			const edgeAttributes = { ...edge.data?.layoutOptions, id };
 			if (labels.length === 0) {
-				return Object.keys(edgeAttributes).length === 0
-					? `${arrow};`
-					: `${arrow} [${attributes(edgeAttributes)}];`;
+				return `${arrow} [${attributes(edgeAttributes)}];`;
 			}
 			const center = labels.find(([kind]) => kind === "center")?.[2];
 			const reserved = labels.reduce(
@@ -118,8 +119,8 @@ export const graphvizLayout = async (
 	);
 
 	const routes = new Map<string, EdgeRoute>();
-	for (const { _gvid, pos, lp } of json.edges ?? []) {
-		const edge = laidOutEdges[_gvid];
+	for (const { id, pos, lp } of json.edges ?? []) {
+		const edge = edgesByGraphvizId.get(id ?? "");
 		const [start, ...points] = (pos?.split(";")[0] ?? "")
 			.split(" ")
 			.filter(Boolean)
