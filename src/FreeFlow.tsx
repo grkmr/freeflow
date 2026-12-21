@@ -1,12 +1,14 @@
 import {
 	type EdgeTypes,
-	type NodeHandle,
+	Handle,
+	type NodeProps,
+	type NodeTypes,
 	Position,
 	ReactFlow,
 	ReactFlowProvider,
 } from "@xyflow/react";
 import styles from "./FreeFlow.module.css";
-import { type ComponentProps, useMemo } from "react";
+import { type ComponentProps, type ComponentType, useMemo } from "react";
 import { LayoutEdge, type LayoutEdgeType } from "./edges/edge";
 import { useLayout } from "./hooks/useLayout";
 import type {
@@ -38,16 +40,23 @@ const EDGE_TYPES = {
 
 const ORIGIN = { x: 0, y: 0 };
 
-const HANDLES: NodeHandle[] = [
-	{ type: "target", position: Position.Top, x: 0, y: 0 },
-	{ type: "source", position: Position.Bottom, x: 0, y: 0 },
-];
+const withHandles = (NodeComponent: ComponentType<NodeProps>) => {
+	const NodeWithHandles = (props: NodeProps) => (
+		<>
+			<NodeComponent {...props} />
+			<Handle type="target" position={Position.Top} isConnectable={false} />
+			<Handle type="source" position={Position.Bottom} isConnectable={false} />
+		</>
+	);
+	return NodeWithHandles;
+};
 
 const InnerFlow = ({
 	edges,
 	layoutEngine,
 	layoutOptions,
 	nodes,
+	nodeTypes,
 	fitView,
 	fitViewOptions,
 	onLayoutError,
@@ -60,14 +69,25 @@ const InnerFlow = ({
 		[layoutEngine, layoutOptions],
 	);
 
-	const nodesWithHandles = useMemo(
+	const positionedNodes = useMemo(
 		() =>
 			nodes.map((node): FreeFlowNode => ({
 				...node,
 				position: node.position ?? ORIGIN,
-				handles: HANDLES,
 			})),
 		[nodes],
+	);
+
+	const nodeTypesWithHandles: NodeTypes | undefined = useMemo(
+		() =>
+			nodeTypes &&
+			Object.fromEntries(
+				Object.entries(nodeTypes).map(([type, component]) => [
+					type,
+					withHandles(component),
+				]),
+			),
+		[nodeTypes],
 	);
 
 	const layoutEdges: LayoutEdgeType[] = useMemo(() => {
@@ -106,7 +126,7 @@ const InnerFlow = ({
 
 	useLayout({
 		layout,
-		nodes: nodesWithHandles,
+		nodes: positionedNodes,
 		edges: layoutEdges,
 		fitViewAfterLayout: fitView,
 		fitViewOptions,
@@ -119,7 +139,8 @@ const InnerFlow = ({
 			className={styles["freeFlow"]}
 			nodesDraggable={false}
 			edgeTypes={EDGE_TYPES}
-			defaultNodes={nodesWithHandles}
+			{...(nodeTypesWithHandles && { nodeTypes: nodeTypesWithHandles })}
+			defaultNodes={positionedNodes}
 			defaultEdges={layoutEdges}
 			{...props}
 		>
