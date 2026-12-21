@@ -90,7 +90,7 @@ Every node is a `ShapeNode` and says its shape in `data.shape`. A node without o
 
 Draw your node in that outline, for example with the `clip-path` above.
 
-Your node components don't need a `Handle`. React Flow draws no edges for a node without handles, so FreeFlow sets a target and a source handle in each node's `handles` field. It renders no handle elements.
+Your node components don't need a `Handle`. React Flow draws no edges for a node without handles, so FreeFlow wraps each component in `nodeTypes` and adds a hidden target and source handle. Nodes without a type use React Flow's default node, which has its own handles.
 
 ## Edges
 
