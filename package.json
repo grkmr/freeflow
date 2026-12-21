@@ -1,7 +1,7 @@
 {
 	"name": "@grkmr/freeflow",
 	"type": "module",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "React Flow graphs laid out automatically with ELK, Graphviz or graphlay: routed edges, labels, markers and clickable edges.",
 	"keywords": [
 		"react",
